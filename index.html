@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniAttend — Semester Attendance &amp; Absentee Allowance Tracker</title>
+    <title>UniSuite — Attendance &amp; GPA Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -36,19 +36,25 @@
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">UniAttend Tracker</h1>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">UniSuite</h1>
+                        <!-- Tool Switcher Pills -->
+                        <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            <button type="button" id="toolSwitchAttendBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1">
+                                <i class="ph-bold ph-calendar-check"></i>
+                                <span>UniAttend</span>
+                            </button>
+                            <button type="button" id="toolSwitchGpaBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1">
+                                <i class="ph-bold ph-graduation-cap"></i>
+                                <span>GPA Tracker</span>
+                            </button>
+                        </div>
                         <!-- Auto-save indicator pill -->
                         <span id="saveIndicator" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-all">
                             <span id="savePulseDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span id="saveIndicatorText">Local Auto-Save ON</span>
                         </span>
-                        <!-- Privacy Badge -->
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Zero tracking • Data stays in your browser & your own Google Drive">
-                            <i class="ph-bold ph-shield-check text-emerald-600 dark:text-emerald-400"></i>
-                            <span>100% Private</span>
-                        </span>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Multi-Student Ready • 1 Session Block = 1 Att. • Private Drive Sync</p>
+                    <p id="headerSubtext" class="text-xs text-slate-500 dark:text-slate-400">Attendance &amp; GPA Suite • Single Google Drive Sync (2 JSON Files)</p>
                 </div>
             </div>
 
@@ -95,8 +101,8 @@
         </div>
     </header>
 
-    <!-- Main Application Shell -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Main Application Shell (TOOL 1: UNIATTEND) -->
+    <main id="tool-attend" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         <!-- Empty-State First-Time Setup Banner (Shown automatically when no subjects exist yet) -->
         <div id="emptySetupBanner" class="hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -412,6 +418,56 @@
 
     </main>
 
+    <!-- TOOL 2: GPA TRACKER -->
+    <main id="tool-gpa" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <!-- GPA Top Summary Cards -->
+        <div id="gpaSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Add Semester & Grading Scale Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <form id="addGpaSemForm" class="flex flex-wrap items-center gap-2">
+                <input type="text" id="newGpaSemTitle" placeholder="Semester Name (e.g., Year 1 Semester I)" required class="min-w-[210px] px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-plus-circle"></i> Add Semester
+                </button>
+            </form>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="font-semibold text-slate-500 dark:text-slate-400">Target GPA:</span>
+                    <input type="number" id="targetGpaInput" step="0.01" min="0" max="4.0" value="3.70" class="w-14 text-xs font-bold text-center bg-transparent text-indigo-600 dark:text-indigo-400 focus:outline-none">
+                </div>
+                <button type="button" id="importSubjectsToGpaBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 transition flex items-center gap-1.5" title="Copy subjects from UniAttend into a new GPA semester">
+                    <i class="ph-bold ph-arrows-left-right"></i> Import Subjects from UniAttend
+                </button>
+            </div>
+        </div>
+
+        <!-- Semesters Container -->
+        <div id="gpaSemestersContainer" class="space-y-6"></div>
+
+        <!-- Degree Class Standing Breakdown (Sri Lankan University Standard) -->
+        <div id="gpaClassCard" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3"></div>
+
+        <!-- Standard 4.0 Grading Scale Reference -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Standard 4.0 University Grade Point Scale</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-2 text-center text-xs">
+                <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60"><span class="font-extrabold block text-emerald-700 dark:text-emerald-300">A+ / A</span><span class="text-[11px] text-slate-500">4.0</span></div>
+                <div class="p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50"><span class="font-extrabold block text-emerald-700 dark:text-emerald-300">A-</span><span class="text-[11px] text-slate-500">3.7</span></div>
+                <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60"><span class="font-extrabold block text-sky-700 dark:text-sky-300">B+</span><span class="text-[11px] text-slate-500">3.3</span></div>
+                <div class="p-2 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50"><span class="font-extrabold block text-sky-700 dark:text-sky-300">B</span><span class="text-[11px] text-slate-500">3.0</span></div>
+                <div class="p-2 rounded-xl bg-sky-50/40 dark:bg-sky-950/20 border border-sky-200/50 dark:border-sky-800/40"><span class="font-extrabold block text-sky-700 dark:text-sky-300">B-</span><span class="text-[11px] text-slate-500">2.7</span></div>
+                <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60"><span class="font-extrabold block text-amber-700 dark:text-amber-300">C+</span><span class="text-[11px] text-slate-500">2.3</span></div>
+                <div class="p-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50"><span class="font-extrabold block text-amber-700 dark:text-amber-300">C</span><span class="text-[11px] text-slate-500">2.0</span></div>
+                <div class="p-2 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60"><span class="font-extrabold block text-orange-700 dark:text-orange-300">C-</span><span class="text-[11px] text-slate-500">1.7</span></div>
+                <div class="p-2 rounded-xl bg-orange-50/60 dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-800/50"><span class="font-extrabold block text-orange-700 dark:text-orange-300">D+</span><span class="text-[11px] text-slate-500">1.3</span></div>
+                <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60"><span class="font-extrabold block text-rose-700 dark:text-rose-300">D</span><span class="text-[11px] text-slate-500">1.0</span></div>
+                <div class="p-2 rounded-xl bg-rose-100/70 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800"><span class="font-extrabold block text-rose-700 dark:text-rose-300">E / F</span><span class="text-[11px] text-slate-500">0.0</span></div>
+                <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><span class="font-extrabold block text-slate-700 dark:text-slate-300">NG / P</span><span class="text-[11px] text-slate-500">Non-GPA</span></div>
+            </div>
+        </div>
+    </main>
+
     <!-- Danger Confirmation Modal for Reset -->
     <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 border-2 border-rose-500/70 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -422,7 +478,7 @@
                 <div>
                     <h3 class="text-base font-extrabold text-rose-600 dark:text-rose-400">Danger: Wipe All Attendance Data?</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                        This will permanently delete all your <strong>subjects, weekly timetable blocks, holidays, and logged attendance</strong> from this browser.
+                        This will permanently delete all your <strong>UniAttend &amp; GPA Tracker data</strong> (subjects, timetable, holidays, attendance, and semester grades) from this browser.
                     </p>
                 </div>
             </div>
@@ -466,8 +522,8 @@
             <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] text-emerald-900 dark:text-emerald-200 space-y-1">
                 <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-lock-key"></i> Privacy-First Architecture (<code class="font-mono">drive.file</code> scope)</p>
                 <ul class="list-disc list-inside space-y-0.5 opacity-90">
-                    <li>This app can <strong>only</strong> access the single <code class="font-mono">uniattend_sync.json</code> file it creates — never your other Drive files.</li>
-                    <li>No third-party servers or analytics. Access tokens stay in temporary session memory and clear automatically on sign-out.</li>
+                    <li>Creates and syncs two separate files in your Drive: <code class="font-mono">uniattend_sync.json</code> &amp; <code class="font-mono">unigpa_sync.json</code>.</li>
+                    <li>Never accesses your other Drive files. Access tokens stay in temporary session memory and clear on sign-out.</li>
                 </ul>
             </div>
 
@@ -486,46 +542,19 @@
 
             <!-- Easy Sign-in Options -->
             <div id="gdriveSignInOptions" class="space-y-3 text-xs">
-                <!-- Primary: 1-Click Google Sign-In (Uses App Client ID if configured for GitHub Pages) -->
-                <div id="oneClickOauthSection" class="space-y-2">
-                    <button id="gdriveOneClickBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-                        <span>Continue with Google Account</span>
-                    </button>
-                </div>
-
-                <!-- Advanced / Custom Client ID or Quick Token Collapsible -->
-                <details id="gdriveAdvancedDetails" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3">
-                    <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-300 select-none">
-                        GitHub Pages OAuth Client ID / Quick Token Setup
-                    </summary>
-                    <div class="mt-3 space-y-3">
-                        <div class="space-y-1.5">
-                            <label for="gdriveClientIdInput" class="block font-semibold text-slate-700 dark:text-slate-300">Google OAuth 2.0 Web Client ID (For GitHub Pages)</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="gdriveClientIdInput" placeholder="xxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                                <button id="saveClientIdBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Save &amp; Sign In</button>
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                                Add your GitHub Pages URL (e.g. <code class="font-mono">https://username.github.io</code>) to Authorized JavaScript Origins in Google Cloud Console.
-                            </p>
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label for="gdriveAccessTokenInput" class="font-semibold text-slate-700 dark:text-slate-300">Or Quick Access Token (No setup needed)</label>
-                                <a href="https://developers.google.com/oauthplayground/#step1&apisSelect=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&url=https%3A%2F%2Fwww.googleapis.com%2Fdrive%2Fv3%2Ffiles&content_type=application%2Fjson&http_method=GET&useDefaultOauthCred=unchecked" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1">
-                                    <span>Get Token</span>
-                                    <i class="ph-bold ph-arrow-square-out"></i>
-                                </a>
-                            </div>
-                            <div class="flex gap-2">
-                                <input type="password" id="gdriveAccessTokenInput" placeholder="ya29.a0..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                                <button id="connectWithTokenBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Connect</button>
-                            </div>
-                        </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800 dark:text-slate-200">Quick Access Token (No setup needed)</span>
+                        <a href="https://developers.google.com/oauthplayground/#step1&apisSelect=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&url=https%3A%2F%2Fwww.googleapis.com%2Fdrive%2Fv3%2Ffiles&content_type=application%2Fjson&http_method=GET&useDefaultOauthCred=unchecked" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-bold hover:underline flex items-center gap-1">
+                            <span>1. Get Token</span>
+                            <i class="ph-bold ph-arrow-square-out"></i>
+                        </a>
                     </div>
-                </details>
+                    <div class="flex gap-2">
+                        <input type="password" id="gdriveAccessTokenInput" placeholder="2. Paste your Access Token here & click Sign In" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button id="connectWithTokenBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition shrink-0">Sign In</button>
+                    </div>
+                </div>
 
                 <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
                     <div>
@@ -552,9 +581,6 @@
         </div>
     </div>
 
-    <!-- Google Identity Services Script for Browser OAuth2 Google Drive Sync -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-
     <!-- Toast Notification Box -->
     <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700">
         <i class="ph-bold ph-check-circle text-emerald-400 text-base"></i>
@@ -563,7 +589,7 @@
 
     <script>
         /**
-         * UniAttend — Public GitHub Pages Attendance & Private Google Drive Sync
+         * UniAttend — Semester Attendance & Private Google Drive Sync
          * -----------------------------------------------------------------------
          * - Starts with empty starter data so any student can add their own subjects,
          *   weekly timetable, semester dates, and holidays.
@@ -573,20 +599,48 @@
          * - Rule: 1 consecutive session block on a day (2h OR 4h) = 1 attendance signature.
          */
 
-        // Optional: Paste your Google Cloud OAuth 2.0 Web Client ID here when hosting on GitHub Pages
-        // so visitors can sign in with 1 click without configuring anything!
-        const PUBLIC_GOOGLE_CLIENT_ID = '';
-
         const STORAGE_KEY = 'uniattend_public_v1';
+        const GPA_STORAGE_KEY = 'unigpa_public_v1';
         const GDRIVE_META_KEY = 'uniattend_gdrive_meta_v1';
         const GDRIVE_TOKEN_SESSION_KEY = 'uniattend_gdrive_token_session_v1';
         const GDRIVE_SYNC_FILENAME = 'uniattend_sync.json';
+        const GDRIVE_GPA_FILENAME = 'unigpa_sync.json';
         const IDB_NAME = 'UniAttendRealtimeDB';
         const IDB_STORE = 'stateStore';
         let hasUnsavedChanges = false;
         let realtimeSaveTimer = null;
         let gdriveSyncTimer = null;
-        let gdriveTokenClient = null;
+        let activeTool = 'attend'; // 'attend' | 'gpa'
+
+        const GRADE_POINTS = {
+            'A+': 4.0, 'A': 4.0, 'A-': 3.7,
+            'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+            'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+            'D+': 1.3, 'D': 1.0, 'E': 0.0, 'F': 0.0,
+            'NG': null
+        };
+
+        const DEFAULT_GPA_STATE = {
+            targetGpa: 3.70,
+            semesters: []
+        };
+
+        function loadGpaState() {
+            try {
+                const raw = localStorage.getItem(GPA_STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_GPA_STATE));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(DEFAULT_GPA_STATE)),
+                    ...parsed,
+                    semesters: Array.isArray(parsed.semesters) ? parsed.semesters : []
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_GPA_STATE));
+            }
+        }
+
+        let gpaState = loadGpaState();
 
         let gdriveSession = (() => {
             try {
@@ -595,9 +649,9 @@
                 const rawToken = sessionStorage.getItem(GDRIVE_TOKEN_SESSION_KEY);
                 const savedToken = rawToken ? JSON.parse(rawToken) : {};
                 return {
-                    clientId: savedMeta.clientId || PUBLIC_GOOGLE_CLIENT_ID || '',
                     autoSync: savedMeta.autoSync !== false,
                     fileId: savedMeta.fileId || '',
+                    gpaFileId: savedMeta.gpaFileId || '',
                     userName: savedToken.userName || '',
                     userEmail: savedToken.userEmail || '',
                     userAvatar: savedToken.userAvatar || '',
@@ -607,9 +661,9 @@
                 };
             } catch (e) {
                 return {
-                    clientId: PUBLIC_GOOGLE_CLIENT_ID || '',
                     autoSync: true,
                     fileId: '',
+                    gpaFileId: '',
                     userName: '',
                     userEmail: '',
                     userAvatar: '',
@@ -624,9 +678,9 @@
             try {
                 // Only non-sensitive preferences stay in localStorage; token stays in sessionStorage for privacy
                 localStorage.setItem(GDRIVE_META_KEY, JSON.stringify({
-                    clientId: gdriveSession.clientId,
                     autoSync: gdriveSession.autoSync,
-                    fileId: gdriveSession.fileId
+                    fileId: gdriveSession.fileId,
+                    gpaFileId: gdriveSession.gpaFileId
                 }));
                 if (gdriveSession.accessToken && Date.now() < gdriveSession.expiresAt) {
                     sessionStorage.setItem(GDRIVE_TOKEN_SESSION_KEY, JSON.stringify({
@@ -713,65 +767,57 @@
             if (syncNowBtn) syncNowBtn.classList.toggle('hidden', !isConnected);
 
             if (fileMeta && isConnected) {
-                fileMeta.textContent = gdriveSession.fileId
-                    ? ('Auto-syncing to ' + GDRIVE_SYNC_FILENAME)
-                    : ('Ready to sync ' + GDRIVE_SYNC_FILENAME);
+                fileMeta.textContent = 'Syncing ' + GDRIVE_SYNC_FILENAME + ' & ' + GDRIVE_GPA_FILENAME;
             }
 
             if (statusEl) {
-                if (isError) {
-                    statusEl.className = 'text-[10px] font-semibold text-rose-600 dark:text-rose-400';
+                if (statusText) {
+                    statusEl.textContent = statusText;
+                } else if (isConnected) {
+                    statusEl.textContent = 'Drive Synced';
                 } else {
-                    statusEl.className = 'text-[10px] text-sky-700 dark:text-sky-300';
+                    statusEl.textContent = 'Not connected';
                 }
-                statusEl.textContent = statusText || (isConnected ? 'Drive Synced' : 'Not connected');
+                statusEl.className = isError
+                    ? 'text-[10px] text-rose-600 dark:text-rose-400 font-semibold'
+                    : 'text-[10px] text-sky-700 dark:text-sky-300';
             }
         }
 
         async function fetchPersonalDriveProfile() {
-            const headers = { Authorization: 'Bearer ' + gdriveSession.accessToken };
-            const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)', { headers });
+            const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: 'Bearer ' + gdriveSession.accessToken }
+            });
             if (!res.ok) {
-                throw new Error('Invalid or expired Google Drive token (' + res.status + ')');
+                throw new Error('Invalid or expired Google Access Token');
             }
-            const data = await res.json();
-            if (data && data.user) {
-                gdriveSession.userName = data.user.displayName || '';
-                gdriveSession.userEmail = data.user.emailAddress || '';
-                gdriveSession.userAvatar = data.user.photoLink || '';
-            }
-            // Fallback to OpenID userinfo if available for high-res profile picture/name
-            try {
-                const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers });
-                if (uRes.ok) {
-                    const uInfo = await uRes.json();
-                    if (uInfo.name) gdriveSession.userName = uInfo.name;
-                    if (uInfo.email) gdriveSession.userEmail = uInfo.email;
-                    if (uInfo.picture) gdriveSession.userAvatar = uInfo.picture;
-                }
-            } catch (e) { /* optional userinfo scope */ }
+            const info = await res.json();
+            gdriveSession.userName = info.name || info.given_name || '';
+            gdriveSession.userEmail = info.email || '';
+            gdriveSession.userAvatar = info.picture || '';
             saveGdriveMeta();
+            updateGdriveUI('Connected');
         }
 
-        async function findOrCreateGdriveSyncFile() {
+        async function findOrCreateDriveJsonFile(filename, sessionPropKey) {
             const headers = { Authorization: 'Bearer ' + gdriveSession.accessToken };
-            if (gdriveSession.fileId) {
-                const checkRes = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(gdriveSession.fileId) + '?fields=id,trashed', { headers });
+            if (gdriveSession[sessionPropKey]) {
+                const checkRes = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(gdriveSession[sessionPropKey]) + '?fields=id,trashed', { headers });
                 if (checkRes.ok) {
                     const meta = await checkRes.json();
-                    if (meta && !meta.trashed) return gdriveSession.fileId;
+                    if (meta && !meta.trashed) return gdriveSession[sessionPropKey];
                 }
-                gdriveSession.fileId = '';
+                gdriveSession[sessionPropKey] = '';
             }
 
-            const q = encodeURIComponent("name = '" + GDRIVE_SYNC_FILENAME + "' and trashed = false");
+            const q = encodeURIComponent("name = '" + filename + "' and trashed = false");
             const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&spaces=drive', { headers });
             if (searchRes.ok) {
                 const data = await searchRes.json();
                 if (data.files && data.files.length > 0) {
-                    gdriveSession.fileId = data.files[0].id;
+                    gdriveSession[sessionPropKey] = data.files[0].id;
                     saveGdriveMeta();
-                    return gdriveSession.fileId;
+                    return gdriveSession[sessionPropKey];
                 }
             }
 
@@ -782,15 +828,15 @@
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    name: GDRIVE_SYNC_FILENAME,
+                    name: filename,
                     mimeType: 'application/json'
                 })
             });
-            if (!createRes.ok) throw new Error('Could not create Google Drive sync file');
+            if (!createRes.ok) throw new Error('Could not create ' + filename + ' in Google Drive');
             const created = await createRes.json();
-            gdriveSession.fileId = created.id;
+            gdriveSession[sessionPropKey] = created.id;
             saveGdriveMeta();
-            return gdriveSession.fileId;
+            return gdriveSession[sessionPropKey];
         }
 
         async function syncStateToGoogleDrive(silent = true) {
@@ -799,21 +845,38 @@
             if (gdriveSession.isSyncing) return;
 
             gdriveSession.isSyncing = true;
-            updateGdriveUI('Syncing...');
+            updateGdriveUI('Syncing 2 JSONs...');
             try {
-                const fileId = await findOrCreateGdriveSyncFile();
-                const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(fileId) + '?uploadType=media', {
-                    method: 'PATCH',
-                    headers: {
-                        Authorization: 'Bearer ' + gdriveSession.accessToken,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(state, null, 2)
-                });
-                if (!uploadRes.ok) throw new Error('Drive upload failed (' + uploadRes.status + ')');
+                const [attendFileId, gpaFileId] = await Promise.all([
+                    findOrCreateDriveJsonFile(GDRIVE_SYNC_FILENAME, 'fileId'),
+                    findOrCreateDriveJsonFile(GDRIVE_GPA_FILENAME, 'gpaFileId')
+                ]);
+
+                const [uploadAttendRes, uploadGpaRes] = await Promise.all([
+                    fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(attendFileId) + '?uploadType=media', {
+                        method: 'PATCH',
+                        headers: {
+                            Authorization: 'Bearer ' + gdriveSession.accessToken,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(state, null, 2)
+                    }),
+                    fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(gpaFileId) + '?uploadType=media', {
+                        method: 'PATCH',
+                        headers: {
+                            Authorization: 'Bearer ' + gdriveSession.accessToken,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(gpaState, null, 2)
+                    })
+                ]);
+
+                if (!uploadAttendRes.ok || !uploadGpaRes.ok) {
+                    throw new Error('Drive upload failed');
+                }
                 const tStr = new Date().toTimeString().slice(0, 8);
                 updateGdriveUI('Synced ' + tStr);
-                if (!silent) showToast('Synced to Google Drive (' + tStr + ')');
+                if (!silent) showToast('Synced both JSON files to Google Drive (' + tStr + ')');
             } catch (err) {
                 console.error('Google Drive sync error:', err);
                 updateGdriveUI('Sync Error', true);
@@ -828,28 +891,55 @@
                 showToast('Please sign in with Google Drive first');
                 return;
             }
-            updateGdriveUI('Loading...');
+            updateGdriveUI('Loading 2 JSONs...');
             try {
-                const fileId = await findOrCreateGdriveSyncFile();
-                const res = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media', {
-                    headers: { Authorization: 'Bearer ' + gdriveSession.accessToken }
-                });
-                if (!res.ok) throw new Error('Could not read file from Google Drive');
-                const text = await res.text();
-                if (!text || !text.trim()) {
-                    await syncStateToGoogleDrive(false);
-                    return;
+                const [attendFileId, gpaFileId] = await Promise.all([
+                    findOrCreateDriveJsonFile(GDRIVE_SYNC_FILENAME, 'fileId'),
+                    findOrCreateDriveJsonFile(GDRIVE_GPA_FILENAME, 'gpaFileId')
+                ]);
+
+                const [resAttend, resGpa] = await Promise.all([
+                    fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(attendFileId) + '?alt=media', {
+                        headers: { Authorization: 'Bearer ' + gdriveSession.accessToken }
+                    }),
+                    fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(gpaFileId) + '?alt=media', {
+                        headers: { Authorization: 'Bearer ' + gdriveSession.accessToken }
+                    })
+                ]);
+
+                if (!resAttend.ok || !resGpa.ok) throw new Error('Could not read files from Google Drive');
+                const [textAttend, textGpa] = await Promise.all([resAttend.text(), resGpa.text()]);
+
+                let needsInitialPush = false;
+                if (textAttend && textAttend.trim()) {
+                    const parsedAttend = JSON.parse(textAttend);
+                    state = {
+                        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                        ...parsedAttend
+                    };
+                } else {
+                    needsInitialPush = true;
                 }
-                const parsed = JSON.parse(text);
-                state = {
-                    ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-                    ...parsed
-                };
+
+                if (textGpa && textGpa.trim()) {
+                    const parsedGpa = JSON.parse(textGpa);
+                    gpaState = {
+                        ...JSON.parse(JSON.stringify(DEFAULT_GPA_STATE)),
+                        ...parsedGpa,
+                        semesters: Array.isArray(parsedGpa.semesters) ? parsedGpa.semesters : []
+                    };
+                } else {
+                    needsInitialPush = true;
+                }
+
                 persistNow('Loaded from Google Drive');
                 applyTheme();
                 renderAll();
+                if (needsInitialPush) {
+                    await syncStateToGoogleDrive(true);
+                }
                 updateGdriveUI('Restored ' + new Date().toTimeString().slice(0, 8));
-                showToast('Attendance restored from Google Drive!');
+                showToast('Attendance & GPA data synced with Google Drive!');
             } catch (err) {
                 console.error('Drive pull error:', err);
                 updateGdriveUI('Load Failed', true);
@@ -865,49 +955,6 @@
             gdriveSyncTimer = setTimeout(() => {
                 syncStateToGoogleDrive(true);
             }, 900);
-        }
-
-        function startOAuthFlow(clientIdOverride) {
-            const cid = (clientIdOverride || gdriveSession.clientId || PUBLIC_GOOGLE_CLIENT_ID || '').trim();
-            if (!cid) {
-                const adv = document.getElementById('gdriveAdvancedDetails');
-                if (adv) adv.open = true;
-                showToast('Enter an OAuth Client ID or use Quick Token below');
-                return;
-            }
-            if (!window.google || !google.accounts || !google.accounts.oauth2) {
-                showToast('Google Sign-In script loading — try again in a moment');
-                return;
-            }
-            gdriveSession.clientId = cid;
-            saveGdriveMeta();
-
-            gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-                client_id: cid,
-                scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-                callback: async (tokenResponse) => {
-                    if (tokenResponse.error) {
-                        updateGdriveUI('Sign-in Denied', true);
-                        showToast('Google sign-in was cancelled or denied');
-                        return;
-                    }
-                    gdriveSession.accessToken = tokenResponse.access_token;
-                    gdriveSession.expiresAt = Date.now() + ((Number(tokenResponse.expires_in) || 3500) * 1000);
-                    try {
-                        await fetchPersonalDriveProfile();
-                    } catch (e) { /* ignore */ }
-                    updateGdriveUI('Connected');
-                    const modal = document.getElementById('gdriveModal');
-                    if (modal) modal.classList.add('hidden');
-                    // If local workspace is empty, check if user already has saved Drive data
-                    if (state.courses.length === 0) {
-                        await pullStateFromGoogleDrive();
-                    } else {
-                        await syncStateToGoogleDrive(false);
-                    }
-                }
-            });
-            gdriveTokenClient.requestAccessToken({ prompt: 'select_account' });
         }
 
         function connectWithAccessToken(rawTokenInput) {
@@ -926,7 +973,7 @@
                     const modal = document.getElementById('gdriveModal');
                     if (modal) modal.classList.add('hidden');
                     updateGdriveUI('Connected');
-                    if (state.courses.length === 0) {
+                    if (state.courses.length === 0 && gpaState.semesters.length === 0) {
                         await pullStateFromGoogleDrive();
                     } else {
                         await syncStateToGoogleDrive(false);
@@ -1102,7 +1149,8 @@
         function persistNow(label) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                saveToIndexedDB(state);
+                localStorage.setItem(GPA_STORAGE_KEY, JSON.stringify(gpaState));
+                saveToIndexedDB({ attend: state, gpa: gpaState });
                 hasUnsavedChanges = false;
                 const timeStr = new Date().toTimeString().slice(0, 8);
                 updateAutoSaveUI(`${label || 'Saved'} (${timeStr})`, false);
@@ -1165,6 +1213,28 @@
                 }
             });
             commitSave('Switched view');
+        }
+
+        function switchTool(toolName) {
+            activeTool = toolName;
+            const attendMain = document.getElementById('tool-attend');
+            const gpaMain = document.getElementById('tool-gpa');
+            const attendBtn = document.getElementById('toolSwitchAttendBtn');
+            const gpaBtn = document.getElementById('toolSwitchGpaBtn');
+
+            if (attendMain) attendMain.classList.toggle('hidden', toolName !== 'attend');
+            if (gpaMain) gpaMain.classList.toggle('hidden', toolName !== 'gpa');
+
+            if (attendBtn && gpaBtn) {
+                if (toolName === 'attend') {
+                    attendBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1';
+                    gpaBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1';
+                } else {
+                    gpaBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1';
+                    attendBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1';
+                }
+            }
+            if (toolName === 'gpa') renderGpaTool();
         }
 
         // =========================================================================
@@ -1933,6 +2003,328 @@
             renderDayInspector();
             renderHolidaysTab();
             renderTimetableTab();
+            renderGpaTool();
+        }
+
+        // =========================================================================
+        // 4. GPA TRACKER ENGINE & UI RENDERER
+        // =========================================================================
+        function computeGpaMetrics() {
+            let totalGpaCredits = 0;
+            let totalEarnedCredits = 0;
+            let totalQualityPoints = 0;
+
+            const semesterStats = (gpaState.semesters || []).map((sem) => {
+                let semGpaCredits = 0;
+                let semQualityPoints = 0;
+                (sem.modules || []).forEach((mod) => {
+                    const credits = Math.max(0, Number(mod.credits) || 0);
+                    const gp = GRADE_POINTS[mod.grade];
+                    if (credits > 0 && mod.grade !== 'E' && mod.grade !== 'F') {
+                        totalEarnedCredits += credits;
+                    }
+                    if (gp !== null && gp !== undefined && credits > 0) {
+                        semGpaCredits += credits;
+                        semQualityPoints += credits * gp;
+                    }
+                });
+                totalGpaCredits += semGpaCredits;
+                totalQualityPoints += semQualityPoints;
+                const sgpa = semGpaCredits > 0 ? (semQualityPoints / semGpaCredits) : 0;
+                return {
+                    id: sem.id,
+                    semGpaCredits,
+                    sgpa
+                };
+            });
+
+            const cgpa = totalGpaCredits > 0 ? (totalQualityPoints / totalGpaCredits) : 0;
+            return {
+                cgpa,
+                totalGpaCredits,
+                totalEarnedCredits,
+                semesterStats
+            };
+        }
+
+        function getHonoursClass(cgpa, hasCredits) {
+            if (!hasCredits) return 'No graded credits yet';
+            if (cgpa >= 3.70) return 'First Class Honours';
+            if (cgpa >= 3.30) return 'Second Class (Upper Division)';
+            if (cgpa >= 3.00) return 'Second Class (Lower Division)';
+            if (cgpa >= 2.00) return 'Pass / General Degree';
+            return 'Below Pass (< 2.00)';
+        }
+
+        function getHonoursBadgeStyle(cgpa, hasCredits) {
+            if (!hasCredits) return { label: 'Unclassified', nextMsg: 'Add graded modules to see your degree class', badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', iconBg: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+            if (cgpa >= 3.70) return { label: 'First Class', nextMsg: 'Top Honours Tier Achieved (≥ 3.70)', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300', iconBg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400' };
+            if (cgpa >= 3.30) return { label: 'Second Upper', nextMsg: `+${(3.70 - cgpa).toFixed(2)} GPA needed for First Class`, badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300', iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-950/70 dark:text-sky-400' };
+            if (cgpa >= 3.00) return { label: 'Second Lower', nextMsg: `+${(3.30 - cgpa).toFixed(2)} GPA needed for Second Upper`, badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300', iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400' };
+            if (cgpa >= 2.00) return { label: 'General Pass', nextMsg: `+${(3.00 - cgpa).toFixed(2)} GPA needed for Second Lower`, badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300', iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400' };
+            return { label: 'Below Pass', nextMsg: `+${(2.00 - cgpa).toFixed(2)} GPA needed to Pass (2.00)`, badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300', iconBg: 'bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400' };
+        }
+
+        function renderGpaTool() {
+            const targetInput = document.getElementById('targetGpaInput');
+            if (targetInput) targetInput.value = Number(gpaState.targetGpa || 3.70).toFixed(2);
+
+            const metrics = computeGpaMetrics();
+            const cardsEl = document.getElementById('gpaSummaryCards');
+            const semsEl = document.getElementById('gpaSemestersContainer');
+            const classCardEl = document.getElementById('gpaClassCard');
+
+            if (cardsEl) {
+                const target = Number(gpaState.targetGpa) || 3.70;
+                const diff = metrics.cgpa - target;
+                const hasCredits = metrics.totalGpaCredits > 0;
+                const clsInfo = getHonoursBadgeStyle(metrics.cgpa, hasCredits);
+                const cards = [
+                    {
+                        label: 'Cumulative GPA (CGPA)',
+                        value: hasCredits ? metrics.cgpa.toFixed(2) : '0.00',
+                        sub: `${metrics.totalGpaCredits} GPA credits (${metrics.totalEarnedCredits} earned)`,
+                        icon: 'ph-graduation-cap',
+                        iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400'
+                    },
+                    {
+                        label: 'Degree Class Standing',
+                        value: clsInfo.label,
+                        sub: clsInfo.nextMsg,
+                        icon: 'ph-medal',
+                        iconBg: clsInfo.iconBg
+                    },
+                    {
+                        label: 'Semesters Tracked',
+                        value: (gpaState.semesters || []).length,
+                        sub: 'Auto-saved to unigpa_sync.json',
+                        icon: 'ph-folders',
+                        iconBg: 'bg-violet-100 text-violet-600 dark:bg-violet-950/70 dark:text-violet-400'
+                    },
+                    {
+                        label: `Target GPA (${target.toFixed(2)})`,
+                        value: !hasCredits ? '—' : (diff >= 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2)),
+                        sub: !hasCredits ? 'Add graded modules below' : (diff >= 0 ? 'On or above target GPA' : 'Below target GPA'),
+                        icon: diff >= 0 ? 'ph-trend-up' : 'ph-target',
+                        iconBg: diff >= 0
+                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400'
+                            : 'bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400'
+                    }
+                ];
+
+                cardsEl.innerHTML = cards.map((c) => `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(c.label)}</p>
+                            <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${escapeHtml(c.value)}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.sub)}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0">
+                            <i class="ph-bold ${c.icon} text-lg"></i>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (classCardEl) {
+                const hasCredits = metrics.totalGpaCredits > 0;
+                const cgpa = metrics.cgpa;
+                const tiers = [
+                    { name: 'First Class Honours', range: '3.70 – 4.00', active: hasCredits && cgpa >= 3.70, activeCls: 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200' },
+                    { name: 'Second Class (Upper)', range: '3.30 – 3.69', active: hasCredits && cgpa >= 3.30 && cgpa < 3.70, activeCls: 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200' },
+                    { name: 'Second Class (Lower)', range: '3.00 – 3.29', active: hasCredits && cgpa >= 3.00 && cgpa < 3.30, activeCls: 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200' },
+                    { name: 'General Pass', range: '2.00 – 2.99', active: hasCredits && cgpa >= 2.00 && cgpa < 3.00, activeCls: 'border-amber-500 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200' },
+                    { name: 'Below Pass', range: '0.00 – 1.99', active: hasCredits && cgpa < 2.00, activeCls: 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200' }
+                ];
+                classCardEl.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-medal text-indigo-500 text-sm"></i>
+                            <span>Degree Class Standing (Based on CGPA)</span>
+                        </h3>
+                        <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                            Current: ${escapeHtml(getHonoursClass(cgpa, hasCredits))}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        ${tiers.map((t) => `
+                            <div class="p-3 rounded-xl border-2 transition ${t.active ? t.activeCls + ' shadow-sm' : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 opacity-75'}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-xs font-extrabold">${escapeHtml(t.name)}</span>
+                                    ${t.active ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white/80 dark:bg-slate-900/80">YOU</span>' : ''}
+                                </div>
+                                <p class="text-[11px] font-semibold mt-1 opacity-85">GPA ${escapeHtml(t.range)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (!semsEl) return;
+
+            if (!gpaState.semesters || gpaState.semesters.length === 0) {
+                semsEl.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2 shadow-sm">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                            <i class="ph-bold ph-graduation-cap text-2xl"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">No Semesters Added Yet</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                            Create a semester above (e.g., <strong>Year 1 Semester I</strong>) or click <strong>Import Subjects from UniAttend</strong> to calculate your SGPA &amp; CGPA.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const gradeOptions = Object.keys(GRADE_POINTS);
+
+            semsEl.innerHTML = gpaState.semesters.map((sem, sIdx) => {
+                const sStat = metrics.semesterStats[sIdx] || { semGpaCredits: 0, sgpa: 0 };
+                const modules = sem.modules || [];
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-950/40">
+                            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                                <input type="text" data-gpa-sem-title="${sIdx}" value="${escapeHtml(sem.title)}" class="font-extrabold text-sm sm:text-base bg-transparent text-slate-900 dark:text-white border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none px-1 py-0.5">
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800/60 text-xs">
+                                    <span class="text-slate-500 dark:text-slate-400 font-semibold">SGPA:</span>
+                                    <span class="font-extrabold text-indigo-700 dark:text-indigo-300 ml-1">${sStat.sgpa.toFixed(2)}</span>
+                                    <span class="text-[11px] text-slate-400 ml-1">(${sStat.semGpaCredits} cr.)</span>
+                                </div>
+                                <button type="button" data-gpa-del-sem="${sIdx}" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition" title="Delete Semester">
+                                    <i class="ph-bold ph-trash text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 space-y-3">
+                            <!-- Add Module Form inside Semester -->
+                            <form data-gpa-add-mod="${sIdx}" class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                                <input type="text" name="code" placeholder="Code (e.g. FIN2370)" required class="w-28 px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                <input type="text" name="name" placeholder="Module Name" required class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                <input type="number" name="credits" step="0.5" min="0" max="20" value="3" required class="w-20 px-2.5 py-1.5 rounded-lg text-xs font-bold text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" title="Credits">
+                                <select name="grade" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    ${gradeOptions.map((g) => `<option value="${g}" ${g === 'A' ? 'selected' : ''}>${g} (${GRADE_POINTS[g] === null ? 'Non-GPA' : GRADE_POINTS[g].toFixed(1)})</option>`).join('')}
+                                </select>
+                                <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                                    + Add Module
+                                </button>
+                            </form>
+
+                            ${modules.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">No modules in this semester yet.</p>` : `
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-xs">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-400">
+                                                <th class="py-2 px-2">Code</th>
+                                                <th class="py-2 px-2">Module Name</th>
+                                                <th class="py-2 px-2 text-center">Credits</th>
+                                                <th class="py-2 px-2 text-center">Grade</th>
+                                                <th class="py-2 px-2 text-center">Points</th>
+                                                <th class="py-2 px-2 text-right">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                            ${modules.map((m, mIdx) => {
+                                                const gp = GRADE_POINTS[m.grade];
+                                                const pts = gp !== null && gp !== undefined ? (gp * (Number(m.credits) || 0)).toFixed(2) : '—';
+                                                return `
+                                                    <tr>
+                                                        <td class="py-2 px-2">
+                                                            <input type="text" data-gpa-mod-field="${sIdx}|${mIdx}|code" value="${escapeHtml(m.code)}" class="w-24 px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-extrabold uppercase">
+                                                        </td>
+                                                        <td class="py-2 px-2">
+                                                            <input type="text" data-gpa-mod-field="${sIdx}|${mIdx}|name" value="${escapeHtml(m.name)}" class="w-full min-w-[140px] px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-medium">
+                                                        </td>
+                                                        <td class="py-2 px-2 text-center">
+                                                            <input type="number" step="0.5" min="0" max="20" data-gpa-mod-field="${sIdx}|${mIdx}|credits" value="${escapeHtml(m.credits)}" class="w-16 px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-bold text-center">
+                                                        </td>
+                                                        <td class="py-2 px-2 text-center">
+                                                            <select data-gpa-mod-field="${sIdx}|${mIdx}|grade" class="px-2 py-1 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-extrabold text-indigo-600 dark:text-indigo-400">
+                                                                ${gradeOptions.map((g) => `<option value="${g}" ${m.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+                                                            </select>
+                                                        </td>
+                                                        <td class="py-2 px-2 text-center font-bold text-slate-700 dark:text-slate-300">${pts}</td>
+                                                        <td class="py-2 px-2 text-right">
+                                                            <button type="button" data-gpa-del-mod="${sIdx}|${mIdx}" class="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded" title="Remove Module">
+                                                                <i class="ph-bold ph-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                `;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Wire Semester & Module Listeners
+            semsEl.querySelectorAll('[data-gpa-sem-title]').forEach((inp) => {
+                inp.addEventListener('change', (e) => {
+                    const sIdx = Number(e.target.getAttribute('data-gpa-sem-title'));
+                    gpaState.semesters[sIdx].title = e.target.value.trim() || `Semester ${sIdx + 1}`;
+                    commitSave('Updated semester title');
+                    renderGpaTool();
+                });
+            });
+
+            semsEl.querySelectorAll('[data-gpa-del-sem]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const sIdx = Number(btn.getAttribute('data-gpa-del-sem'));
+                    gpaState.semesters.splice(sIdx, 1);
+                    commitSave('Deleted semester');
+                    renderGpaTool();
+                });
+            });
+
+            semsEl.querySelectorAll('[data-gpa-add-mod]').forEach((form) => {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const sIdx = Number(form.getAttribute('data-gpa-add-mod'));
+                    const code = form.elements.code.value.trim().toUpperCase();
+                    const name = form.elements.name.value.trim();
+                    const credits = Math.max(0, Number(form.elements.credits.value) || 0);
+                    const grade = form.elements.grade.value;
+                    if (!code || !name) return;
+                    gpaState.semesters[sIdx].modules.push({ code, name, credits, grade });
+                    commitSave(`Added ${code} to GPA`);
+                    renderGpaTool();
+                });
+            });
+
+            semsEl.querySelectorAll('[data-gpa-mod-field]').forEach((el) => {
+                el.addEventListener('change', (e) => {
+                    const [sIdxStr, mIdxStr, field] = e.target.getAttribute('data-gpa-mod-field').split('|');
+                    const mod = gpaState.semesters[Number(sIdxStr)].modules[Number(mIdxStr)];
+                    if (!mod) return;
+                    if (field === 'credits') {
+                        mod.credits = Math.max(0, Number(e.target.value) || 0);
+                    } else if (field === 'code') {
+                        mod.code = e.target.value.trim().toUpperCase() || mod.code;
+                    } else {
+                        mod[field] = e.target.value;
+                    }
+                    commitSave('Updated module grade');
+                    renderGpaTool();
+                });
+            });
+
+            semsEl.querySelectorAll('[data-gpa-del-mod]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const [sIdxStr, mIdxStr] = btn.getAttribute('data-gpa-del-mod').split('|');
+                    gpaState.semesters[Number(sIdxStr)].modules.splice(Number(mIdxStr), 1);
+                    commitSave('Removed module');
+                    renderGpaTool();
+                });
+            });
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1943,6 +2335,52 @@
 
             applyTheme();
             switchTab(state.activeTab || 'overview');
+
+            bindEl('toolSwitchAttendBtn', 'click', () => switchTool('attend'));
+            bindEl('toolSwitchGpaBtn', 'click', () => switchTool('gpa'));
+
+            bindEl('addGpaSemForm', 'submit', (e) => {
+                e.preventDefault();
+                const titleInp = document.getElementById('newGpaSemTitle');
+                const title = (titleInp.value || '').trim();
+                if (!title) return;
+                gpaState.semesters.push({
+                    id: 'sem_' + Date.now(),
+                    title,
+                    modules: []
+                });
+                titleInp.value = '';
+                commitSave('Added GPA semester');
+                renderGpaTool();
+                showToast('Semester added to GPA Tracker');
+            });
+
+            bindEl('targetGpaInput', 'change', (e) => {
+                gpaState.targetGpa = Math.max(0, Math.min(4.0, Number(e.target.value) || 3.70));
+                commitSave('Updated target GPA');
+                renderGpaTool();
+            });
+
+            bindEl('importSubjectsToGpaBtn', 'click', () => {
+                if (!state.courses || state.courses.length === 0) {
+                    showToast('No subjects in UniAttend yet');
+                    return;
+                }
+                const semNum = (gpaState.semesters || []).length + 1;
+                gpaState.semesters.push({
+                    id: 'sem_' + Date.now(),
+                    title: `Semester ${semNum} (Imported)`,
+                    modules: state.courses.map((c) => ({
+                        code: c.code,
+                        name: c.name,
+                        credits: 3,
+                        grade: 'A'
+                    }))
+                });
+                commitSave('Imported subjects to GPA');
+                renderGpaTool();
+                showToast(`Imported ${state.courses.length} subjects into GPA Tracker!`);
+            });
 
             bindEl('bannerGoTimetableBtn', 'click', () => switchTab('timetable'));
             bindEl('bannerGoHolidaysBtn', 'click', () => switchTab('holidays'));
@@ -2082,14 +2520,18 @@
             });
 
             bindEl('exportJsonBtn', 'click', () => {
-                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const bundle = {
+                    uniattend: state,
+                    unigpa: gpaState
+                };
+                const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `uniattend_backup_${toYMD(new Date())}.json`;
+                a.download = `unisuite_backup_${toYMD(new Date())}.json`;
                 a.click();
                 URL.revokeObjectURL(url);
-                showToast('Exported JSON backup');
+                showToast('Exported UniAttend & GPA backup JSON');
             });
 
             bindEl('importJsonInput', 'change', (e) => {
@@ -2099,10 +2541,29 @@
                 reader.onload = () => {
                     try {
                         const parsed = JSON.parse(reader.result);
-                        state = {
-                            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-                            ...parsed
-                        };
+                        if (parsed && parsed.uniattend) {
+                            state = {
+                                ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                                ...parsed.uniattend
+                            };
+                            if (parsed.unigpa) {
+                                gpaState = {
+                                    ...JSON.parse(JSON.stringify(DEFAULT_GPA_STATE)),
+                                    ...parsed.unigpa,
+                                    semesters: Array.isArray(parsed.unigpa.semesters) ? parsed.unigpa.semesters : []
+                                };
+                            }
+                        } else if (parsed && Array.isArray(parsed.semesters)) {
+                            gpaState = {
+                                ...JSON.parse(JSON.stringify(DEFAULT_GPA_STATE)),
+                                ...parsed
+                            };
+                        } else {
+                            state = {
+                                ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                                ...parsed
+                            };
+                        }
                         commitSave('Imported backup', true);
                         applyTheme();
                         renderAll();
@@ -2129,44 +2590,35 @@
                 const keepDark = state.darkMode;
                 state = JSON.parse(JSON.stringify(DEFAULT_STATE));
                 state.darkMode = keepDark;
+                gpaState = JSON.parse(JSON.stringify(DEFAULT_GPA_STATE));
                 persistNow('Cleared all data');
                 const modal = document.getElementById('resetConfirmModal');
                 if (modal) modal.classList.add('hidden');
                 applyTheme();
                 renderAll();
-                showToast('All attendance data has been wiped');
+                showToast('All UniAttend & GPA data has been wiped');
             });
 
             // Google Drive Sign-In, Profile & Sync Modal Controls
             const openGdriveModal = () => {
                 const modal = document.getElementById('gdriveModal');
-                const cidInput = document.getElementById('gdriveClientIdInput');
                 const autoToggle = document.getElementById('gdriveAutoSyncToggle');
-                if (cidInput) cidInput.value = gdriveSession.clientId || '';
+
                 if (autoToggle) autoToggle.checked = gdriveSession.autoSync !== false;
+
                 updateGdriveUI();
                 if (modal) modal.classList.remove('hidden');
             };
 
-            bindEl('gdriveConnectBtn', 'click', openGdriveModal);
-            bindEl('userProfileChip', 'click', openGdriveModal);
+            // Single unified Sign-in button for everyone
+            bindEl('gdriveConnectBtn', 'click', () => {
+                openGdriveModal();
+            });
+            bindEl('userProfileChip', 'click', () => openGdriveModal());
 
             bindEl('closeGdriveModalBtn', 'click', () => {
                 const modal = document.getElementById('gdriveModal');
                 if (modal) modal.classList.add('hidden');
-            });
-
-            bindEl('gdriveOneClickBtn', 'click', () => {
-                startOAuthFlow();
-            });
-
-            bindEl('saveClientIdBtn', 'click', () => {
-                const cidVal = (document.getElementById('gdriveClientIdInput').value || '').trim();
-                if (!cidVal) {
-                    showToast('Please paste your Google OAuth 2.0 Web Client ID');
-                    return;
-                }
-                startOAuthFlow(cidVal);
             });
 
             bindEl('connectWithTokenBtn', 'click', () => {
@@ -2189,10 +2641,6 @@
             });
 
             bindEl('gdriveDisconnectBtn', 'click', () => {
-                const tokenToRevoke = gdriveSession.accessToken;
-                if (tokenToRevoke && window.google && google.accounts && google.accounts.oauth2) {
-                    try { google.accounts.oauth2.revoke(tokenToRevoke, () => {}); } catch (e) { /* ignore */ }
-                }
                 gdriveSession.accessToken = '';
                 gdriveSession.expiresAt = 0;
                 gdriveSession.userName = '';
