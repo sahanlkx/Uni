@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniAttend — Semester Attendance &amp; Absentee Allowance Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="ph-bold ph-calendar-check text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">UniAttend Tracker</h1>
+                        <!-- Auto-save indicator pill -->
+                        <span id="saveIndicator" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-all">
+                            <span id="savePulseDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="saveIndicatorText">Local Auto-Save ON</span>
+                        </span>
+                        <!-- Privacy Badge -->
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Zero tracking • Data stays in your browser & your own Google Drive">
+                            <i class="ph-bold ph-shield-check text-emerald-600 dark:text-emerald-400"></i>
+                            <span>100% Private</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Multi-Student Ready • 1 Session Block = 1 Att. • Private Drive Sync</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Signed-In Google User Profile Pill -->
+                <div id="userProfileChip" class="hidden items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/70 cursor-pointer hover:bg-sky-100/80 dark:hover:bg-sky-900/60 transition" title="Manage Personal Google Drive Sync">
+                    <img id="userProfileAvatar" src="" alt="Profile" class="w-6 h-6 rounded-full object-cover border border-sky-300 hidden">
+                    <div id="userProfileInitials" class="w-6 h-6 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center">U</div>
+                    <div class="leading-tight">
+                        <p id="userProfileName" class="text-[11px] font-bold text-slate-900 dark:text-white max-w-[120px] truncate">Student</p>
+                        <p id="gdriveStatusText" class="text-[10px] text-sky-700 dark:text-sky-300">Drive Synced</p>
+                    </div>
+                </div>
+
+                <button id="gdriveConnectBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shadow-sm transition flex items-center gap-2" title="Sign in with Google to auto-save to your personal Google Drive">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                    <span id="gdriveBtnLabel">Sign in with Google</span>
+                </button>
+                <button id="toggleAutoSaveBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition flex items-center gap-1.5" title="Toggle Automatic Real-Time Saving">
+                    <i id="autoSaveBtnIcon" class="ph-bold ph-arrows-clockwise text-sm"></i>
+                    <span id="autoSaveBtnLabel">Auto-Save: ON</span>
+                </button>
+                <button id="saveNowBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5" title="Save changes immediately">
+                    <i class="ph-bold ph-floppy-disk text-sm"></i>
+                    <span>Save Now</span>
+                </button>
+                <button id="exportJsonBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5" title="Download backup JSON">
+                    <i class="ph-bold ph-download-simple text-sm"></i>
+                    <span class="hidden sm:inline">Export</span>
+                </button>
+                <label class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 cursor-pointer" title="Restore from JSON backup">
+                    <i class="ph-bold ph-upload-simple text-sm"></i>
+                    <span class="hidden sm:inline">Import</span>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden">
+                </label>
+                <button id="resetAllBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50 transition flex items-center gap-1.5" title="Clear all data and reset">
+                    <i class="ph-bold ph-trash text-sm"></i>
+                    <span>Reset</span>
+                </button>
+                <button id="themeToggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Toggle Theme">
+                    <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Shell -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Empty-State First-Time Setup Banner (Shown automatically when no subjects exist yet) -->
+        <div id="emptySetupBanner" class="hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-sm">
+                    <i class="ph-bold ph-sparkle"></i> Welcome to UniAttend — Clean Slate Ready
+                </span>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Start by adding your Subjects, Weekly Timetable &amp; Holidays</h2>
+                <p class="text-xs sm:text-sm text-indigo-100">
+                    Your workspace starts completely empty so any student can customize it. Sign in with Google Drive anytime to privately auto-save your attendance across devices.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" id="bannerGoTimetableBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 shadow-sm transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-plus-circle text-base"></i>
+                    <span>1. Add Subjects &amp; Timetable</span>
+                </button>
+                <button type="button" id="bannerGoHolidaysBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-950/40 hover:bg-indigo-950/60 text-white border border-white/25 transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-calendar-x text-base"></i>
+                    <span>2. Set Semester Dates &amp; Holidays</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs & Global Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-tab="overview" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+                    <i class="ph-bold ph-chart-bar text-base"></i>
+                    <span>Dashboard &amp; Calendar</span>
+                </button>
+                <button type="button" data-tab="holidays" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="ph-bold ph-calendar-x text-base"></i>
+                    <span>Editable Holidays &amp; Dates</span>
+                </button>
+                <button type="button" data-tab="timetable" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i class="ph-bold ph-books text-base"></i>
+                    <span>Editable Timetable &amp; Subjects</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Default Mode:</span>
+                    <select id="globalModeSelect" class="text-xs font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none cursor-pointer">
+                        <option value="L" class="bg-white dark:bg-slate-900">Lectures Only (L)</option>
+                        <option value="LT" class="bg-white dark:bg-slate-900">Lectures + Tutorials (L+T)</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Target %:</span>
+                    <input type="number" id="thresholdInput" min="50" max="100" value="80" class="w-12 text-xs font-bold text-center bg-transparent text-indigo-600 dark:text-indigo-400 focus:outline-none">
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: DASHBOARD & INTERACTIVE CALENDAR -->
+        <div id="tab-overview" class="space-y-6">
+            <!-- Summary Metric Cards -->
+            <div id="summaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <!-- Subject Allowance & Live Attendance Table -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="ph-bold ph-graduation-cap text-indigo-500 text-lg"></i>
+                            <span>Subject Absentee Allowance &amp; Live Attendance</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">1 consecutive block on a day (2h or 4h) = 1 attendance signature • Automatically deducts active holidays</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+                        <i class="ph-bold ph-info"></i> 4h Block = 1 Att.
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 dark:bg-slate-950/60 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3 px-4">Subject &amp; Schedule</th>
+                                <th class="py-3 px-3 text-center">Calc Mode</th>
+                                <th class="py-3 px-3 text-center">Conducted</th>
+                                <th class="py-3 px-3 text-center">Min Needed</th>
+                                <th class="py-3 px-3 text-center">Max Absent</th>
+                                <th class="py-3 px-3 text-center">Present</th>
+                                <th class="py-3 px-3 text-center">Absent</th>
+                                <th class="py-3 px-3 text-center">Safe Buffer</th>
+                                <th class="py-3 px-4 text-right">Projected %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Interactive Calendar + Day Inspector Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 8 Cols: Monthly Calendar -->
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="prevMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Previous Month">
+                                <i class="ph-bold ph-caret-left"></i>
+                            </button>
+                            <h3 id="calendarMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white min-w-[150px] text-center">November 2026</h3>
+                            <button type="button" id="nextMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Next Month">
+                                <i class="ph-bold ph-caret-right"></i>
+                            </button>
+                            <button type="button" id="jumpTodayBtn" class="ml-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 transition">
+                                Today
+                            </button>
+                        </div>
+
+                        <!-- Calendar Legend -->
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Teaching</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Holiday</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Mid-Exams</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> Cover-Up</span>
+                        </div>
+                    </div>
+
+                    <!-- Weekday Headers -->
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div class="text-rose-400">Sat</div>
+                        <div class="text-rose-400">Sun</div>
+                    </div>
+
+                    <!-- Calendar Day Cells -->
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+                </div>
+
+                <!-- Right 4 Cols: Day Attendance Logger -->
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selected Date</p>
+                                <h3 id="inspectorDateTitle" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Mon, Nov 16, 2026</h3>
+                            </div>
+                            <span id="inspectorDayBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">Mon Timetable</span>
+                        </div>
+                        <div id="inspectorBody" class="space-y-3"></div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                        <span>Click any calendar day to log attendance</span>
+                        <i class="ph-bold ph-cursor-click text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: EDITABLE HOLIDAYS & DATE RANGES -->
+        <div id="tab-holidays" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 7 Cols: Editable Holiday List -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="ph-bold ph-calendar-x text-rose-500 text-lg"></i>
+                        <span>Editable Semester I Holidays</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Toggle, edit dates/titles, or add new holidays. Attendance calculations update automatically.</p>
+                </div>
+
+                <form id="addHolidayForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                    <input type="date" id="newHolidayDate" value="2026-12-30" required class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <input type="text" id="newHolidayTitle" placeholder="Holiday name (e.g., Special Holiday)" required class="flex-1 min-w-[150px] px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center gap-1.5">
+                        <i class="ph-bold ph-plus"></i> Add Holiday
+                    </button>
+                </form>
+
+                <div id="editableHolidaysList" class="space-y-2 max-h-[500px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Right 5 Cols: Teaching Date Ranges & Cover-Up Days -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="ph-bold ph-calendar-range text-indigo-500 text-lg"></i>
+                            <span>Teaching &amp; Mid-Exam Date Ranges</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Adjust Phase 1, Mid-Examinations, and Phase 2 dates</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Phase 1 Start</label>
+                            <input type="date" id="rangeP1Start" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Phase 1 End</label>
+                            <input type="date" id="rangeP1End" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Mid-Exams Start</label>
+                            <input type="date" id="rangeMidStart" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Mid-Exams End</label>
+                            <input type="date" id="rangeMidEnd" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Phase 2 Start</label>
+                            <input type="date" id="rangeP2Start" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-500 dark:text-slate-400 mb-1">Phase 2 End</label>
+                            <input type="date" id="rangeP2End" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        </div>
+                    </div>
+
+                    <button type="button" id="saveRangesBtn" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                        Save Date Ranges
+                    </button>
+                </div>
+
+                <!-- Cover-Up Teaching Days -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="ph-bold ph-calendar-plus text-teal-500 text-lg"></i>
+                            <span>Cover-Up Teaching Days</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Assign a weekend or extra date to follow a weekday's timetable</p>
+                    </div>
+
+                    <form id="addCoverupForm" class="flex flex-wrap items-center gap-2">
+                        <input type="date" id="coverupDate" value="2027-02-13" required class="flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                        <select id="coverupDayKey" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                            <option value="Mon">Mon Schedule</option>
+                            <option value="Tue">Tue Schedule</option>
+                            <option value="Wed" selected>Wed Schedule</option>
+                            <option value="Thu">Thu Schedule</option>
+                            <option value="Fri">Fri Schedule</option>
+                        </select>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition">
+                            + Add
+                        </button>
+                    </form>
+
+                    <div id="coverupList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: EDITABLE SUBJECTS & WEEKLY TIMETABLE -->
+        <div id="tab-timetable" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 5 Cols: Editable Subjects -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="ph-bold ph-book-bookmark text-indigo-500 text-lg"></i>
+                        <span>Editable Subjects</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Edit codes, subject names, or badge colors inline</p>
+                </div>
+
+                <form id="addCourseForm" class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                    <input type="text" id="newCourseCode" placeholder="Code (e.g. MGT2370)" required class="w-28 px-3 py-2 rounded-xl text-xs font-bold uppercase bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <input type="text" id="newCourseName" placeholder="Subject Name" required class="flex-1 min-w-[120px] px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                        + Add
+                    </button>
+                </form>
+
+                <div id="editableCoursesList" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Right 7 Cols: Editable Weekly Timetable -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="ph-bold ph-clock text-emerald-500 text-lg"></i>
+                        <span>Editable Weekly Timetable Blocks</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Move classes across days, switch L/T, or set 2h / 4h duration (each block = 1 attendance)</p>
+                </div>
+
+                <form id="addSlotForm" class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                    <select id="newSlotDay" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <option value="Mon">Mon</option>
+                        <option value="Tue">Tue</option>
+                        <option value="Wed">Wed</option>
+                        <option value="Thu">Thu</option>
+                        <option value="Fri">Fri</option>
+                    </select>
+                    <select id="newSlotCourse" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></select>
+                    <select id="newSlotType" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <option value="L">Lecture (L)</option>
+                        <option value="T">Tutorial (T)</option>
+                    </select>
+                    <select id="newSlotHours" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <option value="2">2h (1 Att.)</option>
+                        <option value="4">4h (1 Att.)</option>
+                    </select>
+                    <input type="text" id="newSlotRoom" placeholder="Room (e.g. E111LH)" class="w-28 flex-1 min-w-[90px] px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                        + Add Block
+                    </button>
+                </form>
+
+                <div id="editableTimetableContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Danger Confirmation Modal for Reset -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border-2 border-rose-500/70 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning-octagon text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-rose-600 dark:text-rose-400">Danger: Wipe All Attendance Data?</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                        This will permanently delete all your <strong>subjects, weekly timetable blocks, holidays, and logged attendance</strong> from this browser.
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 space-y-1">
+                <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-shield-warning"></i> This action cannot be undone!</p>
+                <p class="text-[11px] opacity-90">Tip: Click <strong>Export</strong> first if you want a local JSON backup before clearing.</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                    Cancel
+                </button>
+                <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition flex items-center gap-1.5">
+                    <i class="ph-bold ph-trash"></i>
+                    <span>Yes, Wipe Everything</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Drive Real-Time Sync & Privacy Modal -->
+    <div id="gdriveModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                        <i class="ph-bold ph-google-drive-logo text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Sign in with Google Drive</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Private real-time backup to your own Google Drive</p>
+                    </div>
+                </div>
+                <button id="closeGdriveModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Strict Privacy Guarantee Box -->
+            <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] text-emerald-900 dark:text-emerald-200 space-y-1">
+                <p class="font-bold flex items-center gap-1.5"><i class="ph-bold ph-lock-key"></i> Privacy-First Architecture (<code class="font-mono">drive.file</code> scope)</p>
+                <ul class="list-disc list-inside space-y-0.5 opacity-90">
+                    <li>This app can <strong>only</strong> access the single <code class="font-mono">uniattend_sync.json</code> file it creates — never your other Drive files.</li>
+                    <li>No third-party servers or analytics. Access tokens stay in temporary session memory and clear automatically on sign-out.</li>
+                </ul>
+            </div>
+
+            <!-- Signed-in User Profile Card (Shown when connected) -->
+            <div id="gdriveConnectedInfo" class="hidden p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="modalUserAvatar" src="" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-sky-300 hidden shrink-0">
+                    <div id="modalUserInitials" class="w-10 h-10 rounded-full bg-sky-600 text-white text-sm font-bold flex items-center justify-center shrink-0">U</div>
+                    <div class="min-w-0">
+                        <p id="gdriveUserDisplayName" class="text-sm font-bold text-slate-900 dark:text-white truncate">Signed In User</p>
+                        <p id="gdriveUserEmail" class="text-xs text-slate-600 dark:text-slate-300 truncate">user@gmail.com</p>
+                        <p id="gdriveFileMeta" class="text-[11px] text-sky-700 dark:text-sky-300 mt-0.5 truncate">Syncing uniattend_sync.json</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Easy Sign-in Options -->
+            <div id="gdriveSignInOptions" class="space-y-3 text-xs">
+                <!-- Primary: 1-Click Google Sign-In (Uses App Client ID if configured for GitHub Pages) -->
+                <div id="oneClickOauthSection" class="space-y-2">
+                    <button id="gdriveOneClickBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                        <span>Continue with Google Account</span>
+                    </button>
+                </div>
+
+                <!-- Advanced / Custom Client ID or Quick Token Collapsible -->
+                <details id="gdriveAdvancedDetails" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3">
+                    <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-300 select-none">
+                        GitHub Pages OAuth Client ID / Quick Token Setup
+                    </summary>
+                    <div class="mt-3 space-y-3">
+                        <div class="space-y-1.5">
+                            <label for="gdriveClientIdInput" class="block font-semibold text-slate-700 dark:text-slate-300">Google OAuth 2.0 Web Client ID (For GitHub Pages)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="gdriveClientIdInput" placeholder="xxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <button id="saveClientIdBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Save &amp; Sign In</button>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                Add your GitHub Pages URL (e.g. <code class="font-mono">https://username.github.io</code>) to Authorized JavaScript Origins in Google Cloud Console.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="gdriveAccessTokenInput" class="font-semibold text-slate-700 dark:text-slate-300">Or Quick Access Token (No setup needed)</label>
+                                <a href="https://developers.google.com/oauthplayground/#step1&apisSelect=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%2Chttps%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&url=https%3A%2F%2Fwww.googleapis.com%2Fdrive%2Fv3%2Ffiles&content_type=application%2Fjson&http_method=GET&useDefaultOauthCred=unchecked" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1">
+                                    <span>Get Token</span>
+                                    <i class="ph-bold ph-arrow-square-out"></i>
+                                </a>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="password" id="gdriveAccessTokenInput" placeholder="ya29.a0..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <button id="connectWithTokenBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">Connect</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+                    <div>
+                        <p class="font-semibold text-slate-800 dark:text-slate-200">Automatic Real-Time Cloud Sync</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Syncs immediately on every change when signed in</p>
+                    </div>
+                    <input type="checkbox" id="gdriveAutoSyncToggle" checked class="w-4 h-4 accent-sky-600 cursor-pointer">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button id="gdriveDisconnectBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition">
+                    Sign Out &amp; Clear Token
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="gdrivePullBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                        Load From Drive
+                    </button>
+                    <button id="gdriveSyncNowBtn" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+                        Sync Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Identity Services Script for Browser OAuth2 Google Drive Sync -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Toast Notification Box -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700">
+        <i class="ph-bold ph-check-circle text-emerald-400 text-base"></i>
+        <span id="toastMsg">Saved!</span>
+    </div>
+
+    <script>
+        /**
+         * UniAttend — Public GitHub Pages Attendance & Private Google Drive Sync
+         * -----------------------------------------------------------------------
+         * - Starts with empty starter data so any student can add their own subjects,
+         *   weekly timetable, semester dates, and holidays.
+         * - Default Light Mode theme.
+         * - Privacy-First: `drive.file` scope (only accesses its own sync file),
+         *   sessionStorage for ephemeral access tokens, zero external tracking.
+         * - Rule: 1 consecutive session block on a day (2h OR 4h) = 1 attendance signature.
+         */
+
+        // Optional: Paste your Google Cloud OAuth 2.0 Web Client ID here when hosting on GitHub Pages
+        // so visitors can sign in with 1 click without configuring anything!
+        const PUBLIC_GOOGLE_CLIENT_ID = '';
+
+        const STORAGE_KEY = 'uniattend_public_v1';
+        const GDRIVE_META_KEY = 'uniattend_gdrive_meta_v1';
+        const GDRIVE_TOKEN_SESSION_KEY = 'uniattend_gdrive_token_session_v1';
+        const GDRIVE_SYNC_FILENAME = 'uniattend_sync.json';
+        const IDB_NAME = 'UniAttendRealtimeDB';
+        const IDB_STORE = 'stateStore';
+        let hasUnsavedChanges = false;
+        let realtimeSaveTimer = null;
+        let gdriveSyncTimer = null;
+        let gdriveTokenClient = null;
+
+        let gdriveSession = (() => {
+            try {
+                const rawMeta = localStorage.getItem(GDRIVE_META_KEY);
+                const savedMeta = rawMeta ? JSON.parse(rawMeta) : {};
+                const rawToken = sessionStorage.getItem(GDRIVE_TOKEN_SESSION_KEY);
+                const savedToken = rawToken ? JSON.parse(rawToken) : {};
+                return {
+                    clientId: savedMeta.clientId || PUBLIC_GOOGLE_CLIENT_ID || '',
+                    autoSync: savedMeta.autoSync !== false,
+                    fileId: savedMeta.fileId || '',
+                    userName: savedToken.userName || '',
+                    userEmail: savedToken.userEmail || '',
+                    userAvatar: savedToken.userAvatar || '',
+                    accessToken: savedToken.accessToken || '',
+                    expiresAt: savedToken.expiresAt || 0,
+                    isSyncing: false
+                };
+            } catch (e) {
+                return {
+                    clientId: PUBLIC_GOOGLE_CLIENT_ID || '',
+                    autoSync: true,
+                    fileId: '',
+                    userName: '',
+                    userEmail: '',
+                    userAvatar: '',
+                    accessToken: '',
+                    expiresAt: 0,
+                    isSyncing: false
+                };
+            }
+        })();
+
+        function saveGdriveMeta() {
+            try {
+                // Only non-sensitive preferences stay in localStorage; token stays in sessionStorage for privacy
+                localStorage.setItem(GDRIVE_META_KEY, JSON.stringify({
+                    clientId: gdriveSession.clientId,
+                    autoSync: gdriveSession.autoSync,
+                    fileId: gdriveSession.fileId
+                }));
+                if (gdriveSession.accessToken && Date.now() < gdriveSession.expiresAt) {
+                    sessionStorage.setItem(GDRIVE_TOKEN_SESSION_KEY, JSON.stringify({
+                        userName: gdriveSession.userName,
+                        userEmail: gdriveSession.userEmail,
+                        userAvatar: gdriveSession.userAvatar,
+                        accessToken: gdriveSession.accessToken,
+                        expiresAt: gdriveSession.expiresAt
+                    }));
+                } else {
+                    sessionStorage.removeItem(GDRIVE_TOKEN_SESSION_KEY);
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        function updateGdriveUI(statusText, isError = false) {
+            const profileChip = document.getElementById('userProfileChip');
+            const avatarEl = document.getElementById('userProfileAvatar');
+            const initialsEl = document.getElementById('userProfileInitials');
+            const nameEl = document.getElementById('userProfileName');
+            const statusEl = document.getElementById('gdriveStatusText');
+            const connectBtn = document.getElementById('gdriveConnectBtn');
+            const btnLabel = document.getElementById('gdriveBtnLabel');
+
+            const connInfo = document.getElementById('gdriveConnectedInfo');
+            const modalAvatar = document.getElementById('modalUserAvatar');
+            const modalInitials = document.getElementById('modalUserInitials');
+            const modalNameEl = document.getElementById('gdriveUserDisplayName');
+            const userEmailEl = document.getElementById('gdriveUserEmail');
+            const fileMeta = document.getElementById('gdriveFileMeta');
+            const disconnBtn = document.getElementById('gdriveDisconnectBtn');
+            const pullBtn = document.getElementById('gdrivePullBtn');
+            const syncNowBtn = document.getElementById('gdriveSyncNowBtn');
+
+            const isConnected = Boolean(gdriveSession.accessToken && Date.now() < gdriveSession.expiresAt);
+            const displayName = gdriveSession.userName || (gdriveSession.userEmail ? gdriveSession.userEmail.split('@')[0] : 'Google User');
+            const initialChar = (displayName.trim()[0] || 'U').toUpperCase();
+
+            // Header Profile Chip vs Sign-in Button
+            if (profileChip) {
+                profileChip.classList.toggle('hidden', !isConnected);
+                profileChip.classList.toggle('flex', isConnected);
+            }
+            if (connectBtn) {
+                connectBtn.classList.toggle('hidden', isConnected);
+            }
+            if (btnLabel) {
+                btnLabel.textContent = 'Sign in with Google';
+            }
+
+            if (isConnected) {
+                if (nameEl) nameEl.textContent = displayName;
+                if (modalNameEl) modalNameEl.textContent = displayName;
+                if (userEmailEl) userEmailEl.textContent = gdriveSession.userEmail || 'Personal Google Drive Connected';
+
+                if (gdriveSession.userAvatar) {
+                    if (avatarEl) {
+                        avatarEl.src = gdriveSession.userAvatar;
+                        avatarEl.classList.remove('hidden');
+                    }
+                    if (initialsEl) initialsEl.classList.add('hidden');
+                    if (modalAvatar) {
+                        modalAvatar.src = gdriveSession.userAvatar;
+                        modalAvatar.classList.remove('hidden');
+                    }
+                    if (modalInitials) modalInitials.classList.add('hidden');
+                } else {
+                    if (avatarEl) avatarEl.classList.add('hidden');
+                    if (initialsEl) {
+                        initialsEl.textContent = initialChar;
+                        initialsEl.classList.remove('hidden');
+                    }
+                    if (modalAvatar) modalAvatar.classList.add('hidden');
+                    if (modalInitials) {
+                        modalInitials.textContent = initialChar;
+                        modalInitials.classList.remove('hidden');
+                    }
+                }
+            }
+
+            if (connInfo) connInfo.classList.toggle('hidden', !isConnected);
+            if (disconnBtn) disconnBtn.classList.toggle('hidden', !isConnected);
+            if (pullBtn) pullBtn.classList.toggle('hidden', !isConnected);
+            if (syncNowBtn) syncNowBtn.classList.toggle('hidden', !isConnected);
+
+            if (fileMeta && isConnected) {
+                fileMeta.textContent = gdriveSession.fileId
+                    ? ('Auto-syncing to ' + GDRIVE_SYNC_FILENAME)
+                    : ('Ready to sync ' + GDRIVE_SYNC_FILENAME);
+            }
+
+            if (statusEl) {
+                if (isError) {
+                    statusEl.className = 'text-[10px] font-semibold text-rose-600 dark:text-rose-400';
+                } else {
+                    statusEl.className = 'text-[10px] text-sky-700 dark:text-sky-300';
+                }
+                statusEl.textContent = statusText || (isConnected ? 'Drive Synced' : 'Not connected');
+            }
+        }
+
+        async function fetchPersonalDriveProfile() {
+            const headers = { Authorization: 'Bearer ' + gdriveSession.accessToken };
+            const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)', { headers });
+            if (!res.ok) {
+                throw new Error('Invalid or expired Google Drive token (' + res.status + ')');
+            }
+            const data = await res.json();
+            if (data && data.user) {
+                gdriveSession.userName = data.user.displayName || '';
+                gdriveSession.userEmail = data.user.emailAddress || '';
+                gdriveSession.userAvatar = data.user.photoLink || '';
+            }
+            // Fallback to OpenID userinfo if available for high-res profile picture/name
+            try {
+                const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers });
+                if (uRes.ok) {
+                    const uInfo = await uRes.json();
+                    if (uInfo.name) gdriveSession.userName = uInfo.name;
+                    if (uInfo.email) gdriveSession.userEmail = uInfo.email;
+                    if (uInfo.picture) gdriveSession.userAvatar = uInfo.picture;
+                }
+            } catch (e) { /* optional userinfo scope */ }
+            saveGdriveMeta();
+        }
+
+        async function findOrCreateGdriveSyncFile() {
+            const headers = { Authorization: 'Bearer ' + gdriveSession.accessToken };
+            if (gdriveSession.fileId) {
+                const checkRes = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(gdriveSession.fileId) + '?fields=id,trashed', { headers });
+                if (checkRes.ok) {
+                    const meta = await checkRes.json();
+                    if (meta && !meta.trashed) return gdriveSession.fileId;
+                }
+                gdriveSession.fileId = '';
+            }
+
+            const q = encodeURIComponent("name = '" + GDRIVE_SYNC_FILENAME + "' and trashed = false");
+            const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&spaces=drive', { headers });
+            if (searchRes.ok) {
+                const data = await searchRes.json();
+                if (data.files && data.files.length > 0) {
+                    gdriveSession.fileId = data.files[0].id;
+                    saveGdriveMeta();
+                    return gdriveSession.fileId;
+                }
+            }
+
+            const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+                method: 'POST',
+                headers: {
+                    ...headers,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: GDRIVE_SYNC_FILENAME,
+                    mimeType: 'application/json'
+                })
+            });
+            if (!createRes.ok) throw new Error('Could not create Google Drive sync file');
+            const created = await createRes.json();
+            gdriveSession.fileId = created.id;
+            saveGdriveMeta();
+            return gdriveSession.fileId;
+        }
+
+        async function syncStateToGoogleDrive(silent = true) {
+            if (!gdriveSession.accessToken || Date.now() >= gdriveSession.expiresAt) return;
+            if (!gdriveSession.autoSync && silent) return;
+            if (gdriveSession.isSyncing) return;
+
+            gdriveSession.isSyncing = true;
+            updateGdriveUI('Syncing...');
+            try {
+                const fileId = await findOrCreateGdriveSyncFile();
+                const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(fileId) + '?uploadType=media', {
+                    method: 'PATCH',
+                    headers: {
+                        Authorization: 'Bearer ' + gdriveSession.accessToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(state, null, 2)
+                });
+                if (!uploadRes.ok) throw new Error('Drive upload failed (' + uploadRes.status + ')');
+                const tStr = new Date().toTimeString().slice(0, 8);
+                updateGdriveUI('Synced ' + tStr);
+                if (!silent) showToast('Synced to Google Drive (' + tStr + ')');
+            } catch (err) {
+                console.error('Google Drive sync error:', err);
+                updateGdriveUI('Sync Error', true);
+                if (!silent) showToast('Google Drive sync failed: ' + err.message);
+            } finally {
+                gdriveSession.isSyncing = false;
+            }
+        }
+
+        async function pullStateFromGoogleDrive() {
+            if (!gdriveSession.accessToken || Date.now() >= gdriveSession.expiresAt) {
+                showToast('Please sign in with Google Drive first');
+                return;
+            }
+            updateGdriveUI('Loading...');
+            try {
+                const fileId = await findOrCreateGdriveSyncFile();
+                const res = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media', {
+                    headers: { Authorization: 'Bearer ' + gdriveSession.accessToken }
+                });
+                if (!res.ok) throw new Error('Could not read file from Google Drive');
+                const text = await res.text();
+                if (!text || !text.trim()) {
+                    await syncStateToGoogleDrive(false);
+                    return;
+                }
+                const parsed = JSON.parse(text);
+                state = {
+                    ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                    ...parsed
+                };
+                persistNow('Loaded from Google Drive');
+                applyTheme();
+                renderAll();
+                updateGdriveUI('Restored ' + new Date().toTimeString().slice(0, 8));
+                showToast('Attendance restored from Google Drive!');
+            } catch (err) {
+                console.error('Drive pull error:', err);
+                updateGdriveUI('Load Failed', true);
+                showToast('Could not load from Google Drive');
+            }
+        }
+
+        function scheduleGoogleDriveSync() {
+            if (!gdriveSession.accessToken || Date.now() >= gdriveSession.expiresAt) return;
+            if (!gdriveSession.autoSync) return;
+            clearTimeout(gdriveSyncTimer);
+            updateGdriveUI('Queued...');
+            gdriveSyncTimer = setTimeout(() => {
+                syncStateToGoogleDrive(true);
+            }, 900);
+        }
+
+        function startOAuthFlow(clientIdOverride) {
+            const cid = (clientIdOverride || gdriveSession.clientId || PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+            if (!cid) {
+                const adv = document.getElementById('gdriveAdvancedDetails');
+                if (adv) adv.open = true;
+                showToast('Enter an OAuth Client ID or use Quick Token below');
+                return;
+            }
+            if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                showToast('Google Sign-In script loading — try again in a moment');
+                return;
+            }
+            gdriveSession.clientId = cid;
+            saveGdriveMeta();
+
+            gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: cid,
+                scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                callback: async (tokenResponse) => {
+                    if (tokenResponse.error) {
+                        updateGdriveUI('Sign-in Denied', true);
+                        showToast('Google sign-in was cancelled or denied');
+                        return;
+                    }
+                    gdriveSession.accessToken = tokenResponse.access_token;
+                    gdriveSession.expiresAt = Date.now() + ((Number(tokenResponse.expires_in) || 3500) * 1000);
+                    try {
+                        await fetchPersonalDriveProfile();
+                    } catch (e) { /* ignore */ }
+                    updateGdriveUI('Connected');
+                    const modal = document.getElementById('gdriveModal');
+                    if (modal) modal.classList.add('hidden');
+                    // If local workspace is empty, check if user already has saved Drive data
+                    if (state.courses.length === 0) {
+                        await pullStateFromGoogleDrive();
+                    } else {
+                        await syncStateToGoogleDrive(false);
+                    }
+                }
+            });
+            gdriveTokenClient.requestAccessToken({ prompt: 'select_account' });
+        }
+
+        function connectWithAccessToken(rawTokenInput) {
+            const rawToken = (rawTokenInput || '').trim();
+            if (!rawToken) {
+                showToast('Paste your Google Drive Access Token');
+                return;
+            }
+            gdriveSession.accessToken = rawToken;
+            gdriveSession.expiresAt = Date.now() + (3500 * 1000);
+            saveGdriveMeta();
+            updateGdriveUI('Verifying...');
+
+            fetchPersonalDriveProfile()
+                .then(async () => {
+                    const modal = document.getElementById('gdriveModal');
+                    if (modal) modal.classList.add('hidden');
+                    updateGdriveUI('Connected');
+                    if (state.courses.length === 0) {
+                        await pullStateFromGoogleDrive();
+                    } else {
+                        await syncStateToGoogleDrive(false);
+                    }
+                })
+                .catch((err) => {
+                    gdriveSession.accessToken = '';
+                    gdriveSession.expiresAt = 0;
+                    saveGdriveMeta();
+                    updateGdriveUI('Invalid Token', true);
+                    showToast(err.message);
+                });
+        }
+
+        const BADGE_PALETTE = [
+            { name: 'Orange', badge: 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800' },
+            { name: 'Fuchsia', badge: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800' },
+            { name: 'Emerald', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' },
+            { name: 'Amber', badge: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
+            { name: 'Slate', badge: 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
+            { name: 'Sky', badge: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800' },
+            { name: 'Indigo', badge: 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800' },
+            { name: 'Rose', badge: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' }
+        ];
+
+        // Clean empty defaults so any user on GitHub Pages starts with a blank workspace
+        const DEFAULT_COURSES = [];
+
+        const DEFAULT_WEEKLY_SLOTS = {
+            Mon: [],
+            Tue: [],
+            Wed: [],
+            Thu: [],
+            Fri: []
+        };
+
+        const DEFAULT_HOLIDAYS = [];
+
+        const DEFAULT_STATE = {
+            darkMode: false, // Default Light Theme
+            autoSave: true,
+            activeTab: 'overview',
+            mode: 'L',
+            subjectModes: {},
+            threshold: 80,
+            selectedDate: toYMD(new Date()),
+            activeMonthIdx: 0,
+            courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
+            weeklySlots: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SLOTS)),
+            ranges: {
+                p1Start: '2026-11-16',
+                p1End: '2027-01-03',
+                midStart: '2027-01-04',
+                midEnd: '2027-01-10',
+                p2Start: '2027-01-11',
+                p2End: '2027-02-12'
+            },
+            holidays: JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS)),
+            coverups: [],
+            attendance: {}
+        };
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                    ...parsed,
+                    ranges: { ...DEFAULT_STATE.ranges, ...(parsed.ranges || {}) },
+                    weeklySlots: parsed.weeklySlots || JSON.parse(JSON.stringify(DEFAULT_WEEKLY_SLOTS)),
+                    courses: parsed.courses || [],
+                    holidays: parsed.holidays || [],
+                    coverups: parsed.coverups || [],
+                    attendance: parsed.attendance || {},
+                    subjectModes: parsed.subjectModes || {}
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        let state = loadState();
+
+        // =========================================================================
+        // 1. DATE HELPERS & PERSISTENCE ENGINE
+        // =========================================================================
+        const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const MONTHS_LIST = [
+            { year: 2026, month: 10, label: 'November 2026' },
+            { year: 2026, month: 11, label: 'December 2026' },
+            { year: 2027, month: 0, label: 'January 2027' },
+            { year: 2027, month: 1, label: 'February 2027' }
+        ];
+
+        function parseYMD(ymd) {
+            const [y, m, d] = (ymd || '2026-11-16').split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function toYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatHumanDate(ymd) {
+            const dt = parseYMD(ymd);
+            return dt.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function saveToIndexedDB(dataObj) {
+            try {
+                if (!window.indexedDB) return;
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => {
+                    const db = req.result;
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(dataObj, STORAGE_KEY);
+                };
+            } catch (e) { /* ignore */ }
+        }
+
+        function updateAutoSaveUI(statusText, isPending = false) {
+            const ind = document.getElementById('saveIndicator');
+            const dot = document.getElementById('savePulseDot');
+            const txt = document.getElementById('saveIndicatorText');
+            const btnLabel = document.getElementById('autoSaveBtnLabel');
+            const saveNowBtn = document.getElementById('saveNowBtn');
+
+            if (btnLabel) {
+                btnLabel.textContent = state.autoSave ? 'Auto-Save: ON' : 'Auto-Save: OFF';
+            }
+            if (saveNowBtn) {
+                saveNowBtn.classList.toggle('hidden', state.autoSave && !hasUnsavedChanges);
+            }
+            if (txt) {
+                txt.textContent = statusText || (state.autoSave ? 'Local Auto-Save ON' : 'Auto-Save PAUSED');
+            }
+            if (ind && dot) {
+                if (isPending) {
+                    ind.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-all';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+                } else {
+                    ind.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-all';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                }
+            }
+        }
+
+        function persistNow(label) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                saveToIndexedDB(state);
+                hasUnsavedChanges = false;
+                const timeStr = new Date().toTimeString().slice(0, 8);
+                updateAutoSaveUI(`${label || 'Saved'} (${timeStr})`, false);
+                scheduleGoogleDriveSync();
+            } catch (e) {
+                console.error('Save failed:', e);
+            }
+        }
+
+        function commitSave(label = 'Saved', forceImmediate = false) {
+            hasUnsavedChanges = true;
+            if (forceImmediate || state.autoSave) {
+                clearTimeout(realtimeSaveTimer);
+                updateAutoSaveUI('Saving...', true);
+                realtimeSaveTimer = setTimeout(() => {
+                    persistNow(label);
+                }, forceImmediate ? 0 : 180);
+            } else {
+                updateAutoSaveUI('Unsaved changes', true);
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMsg');
+            if (!box || !msgEl) return;
+            msgEl.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2600);
+        }
+
+        function applyTheme() {
+            const root = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (state.darkMode) {
+                root.classList.add('dark');
+                if (icon) icon.className = 'ph-bold ph-sun text-base';
+            } else {
+                root.classList.remove('dark');
+                if (icon) icon.className = 'ph-bold ph-moon text-base';
+            }
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ['overview', 'holidays', 'timetable'].forEach((t) => {
+                const panel = document.getElementById('tab-' + t);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                const isAct = btn.getAttribute('data-tab') === tabName;
+                if (isAct) {
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+            });
+            commitSave('Switched view');
+        }
+
+        // =========================================================================
+        // 2. ATTENDANCE & ABSENTEE ALLOWANCE ENGINE (1 BLOCK = 1 ATTENDANCE)
+        // =========================================================================
+        function inspectDate(ymd) {
+            const activeHoliday = (state.holidays || []).find((h) => h.active !== false && h.date === ymd);
+            if (activeHoliday) {
+                return { type: 'holiday', holiday: activeHoliday, slots: [] };
+            }
+
+            const coverup = (state.coverups || []).find((c) => c.date === ymd);
+            if (coverup) {
+                const dk = coverup.dayKey;
+                return {
+                    type: 'coverup',
+                    dayKey: dk,
+                    slots: (state.weeklySlots && state.weeklySlots[dk]) || []
+                };
+            }
+
+            const r = state.ranges;
+            if (r.midStart && r.midEnd && ymd >= r.midStart && ymd <= r.midEnd) {
+                return { type: 'midexam', slots: [] };
+            }
+
+            const inP1 = r.p1Start && r.p1End && ymd >= r.p1Start && ymd <= r.p1End;
+            const inP2 = r.p2Start && r.p2End && ymd >= r.p2Start && ymd <= r.p2End;
+            if (!inP1 && !inP2) {
+                return { type: 'outside', slots: [] };
+            }
+
+            const dt = parseYMD(ymd);
+            const dk = DAY_KEYS[dt.getDay()];
+            if (dk === 'Sat' || dk === 'Sun') {
+                return { type: 'weekend', dayKey: dk, slots: [] };
+            }
+
+            return {
+                type: 'teaching',
+                dayKey: dk,
+                slots: (state.weeklySlots && state.weeklySlots[dk]) || []
+            };
+        }
+
+        function getAllTeachingDates() {
+            const set = new Set();
+            const r = state.ranges;
+            [[r.p1Start, r.p1End], [r.p2Start, r.p2End]].forEach(([s, e]) => {
+                if (!s || !e || s > e) return;
+                const curr = parseYMD(s);
+                const end = parseYMD(e);
+                let guard = 0;
+                while (curr <= end && guard < 400) {
+                    guard++;
+                    const ymd = toYMD(curr);
+                    const info = inspectDate(ymd);
+                    if (info.type === 'teaching' || info.type === 'coverup') {
+                        set.add(ymd);
+                    }
+                    curr.setDate(curr.getDate() + 1);
+                }
+            });
+            (state.coverups || []).forEach((c) => {
+                const info = inspectDate(c.date);
+                if (info.type === 'coverup') set.add(c.date);
+            });
+            return Array.from(set).sort();
+        }
+
+        function getCourseMode(code) {
+            return (state.subjectModes && state.subjectModes[code]) || state.mode || 'L';
+        }
+
+        function computeAllCourseStats() {
+            const teachingDates = getAllTeachingDates();
+            const threshold = Math.max(50, Math.min(100, Number(state.threshold) || 80));
+            const ratio = threshold / 100;
+
+            const map = {};
+            state.courses.forEach((c) => {
+                const cMode = getCourseMode(c.code);
+                const weeklyBlocks = [];
+                ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((dk) => {
+                    ((state.weeklySlots && state.weeklySlots[dk]) || []).forEach((sl) => {
+                        if (sl.course === c.code) {
+                            weeklyBlocks.push(`${dk} (${sl.type}${sl.hours === 4 ? ' 4h' : ''})`);
+                        }
+                    });
+                });
+                map[c.code] = {
+                    code: c.code,
+                    name: c.name,
+                    badge: c.badge || BADGE_PALETTE[0].badge,
+                    mode: cMode,
+                    scheduleSummary: weeklyBlocks.join(' • ') || 'No weekly blocks',
+                    conducted: 0,
+                    totalHours: 0,
+                    present: 0,
+                    absent: 0,
+                    cancelled: 0
+                };
+            });
+
+            teachingDates.forEach((ymd) => {
+                const info = inspectDate(ymd);
+                const dayLogs = (state.attendance && state.attendance[ymd]) || {};
+                info.slots.forEach((slot) => {
+                    const entry = map[slot.course];
+                    if (!entry) return;
+                    if (entry.mode === 'L' && slot.type !== 'L') return;
+
+                    const st = dayLogs[slot.id];
+                    if (st === 'cancelled') {
+                        entry.cancelled += 1;
+                    } else {
+                        entry.conducted += 1;
+                        entry.totalHours += Number(slot.hours) || 2;
+                        if (st === 'present') entry.present += 1;
+                        if (st === 'absent') entry.absent += 1;
+                    }
+                });
+            });
+
+            return state.courses.map((c) => {
+                const s = map[c.code];
+                const minNeeded = s.conducted > 0 ? Math.ceil(s.conducted * ratio) : 0;
+                const maxAbsent = Math.max(0, s.conducted - minNeeded);
+                const safeBuffer = maxAbsent - s.absent;
+                const projectedPct = s.conducted > 0 ? ((s.conducted - s.absent) / s.conducted) * 100 : 100;
+                return {
+                    ...s,
+                    minNeeded,
+                    maxAbsent,
+                    safeBuffer,
+                    projectedPct
+                };
+            });
+        }
+
+        // =========================================================================
+        // 3. UI RENDERERS (DASHBOARD, CALENDAR, INSPECTOR, HOLIDAYS, TIMETABLE)
+        // =========================================================================
+        function renderSummaryCards(stats) {
+            const container = document.getElementById('summaryCards');
+            if (!container) return;
+
+            const teachingDays = getAllTeachingDates().length;
+            const activeHolidays = (state.holidays || []).filter((h) => h.active !== false).length;
+            const totalSessions = stats.reduce((acc, s) => acc + s.conducted, 0);
+            const totalAbsent = stats.reduce((acc, s) => acc + s.absent, 0);
+            const atRiskCount = stats.filter((s) => s.safeBuffer < 0).length;
+
+            const cards = [
+                {
+                    label: 'Active Teaching Days',
+                    value: teachingDays,
+                    sub: `${activeHolidays} active holidays deducted`,
+                    icon: 'ph-calendar-check',
+                    iconBg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400'
+                },
+                {
+                    label: 'Total Conducted Sessions',
+                    value: totalSessions,
+                    sub: `Across ${stats.length} enrolled subject${stats.length === 1 ? '' : 's'}`,
+                    icon: 'ph-chalkboard-teacher',
+                    iconBg: 'bg-sky-100 text-sky-600 dark:bg-sky-950/70 dark:text-sky-400'
+                },
+                {
+                    label: 'Logged Absences',
+                    value: totalAbsent,
+                    sub: totalAbsent === 0 ? 'Perfect attendance so far' : 'Total missed session blocks',
+                    icon: 'ph-user-minus',
+                    iconBg: 'bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400'
+                },
+                {
+                    label: `Target Compliance (${state.threshold}%)`,
+                    value: stats.length === 0 ? '—' : (atRiskCount === 0 ? 'All Safe' : `${atRiskCount} At Risk`),
+                    sub: atRiskCount === 0 ? 'All subjects within allowance' : 'Exceeded max absent limit',
+                    icon: atRiskCount === 0 ? 'ph-shield-check' : 'ph-warning',
+                    iconBg: atRiskCount === 0
+                        ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400'
+                        : 'bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400'
+                }
+            ];
+
+            container.innerHTML = cards.map((c) => `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(c.label)}</p>
+                        <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${escapeHtml(c.value)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.sub)}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0">
+                        <i class="ph-bold ${c.icon} text-lg"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSubjectTable(stats) {
+            const tbody = document.getElementById('subjectTableBody');
+            if (!tbody) return;
+
+            if (stats.length === 0) {
+                tbody.innerHTML = '<tr>' +
+                    '<td colspan="9" class="py-10 px-4 text-center">' +
+                        '<div class="max-w-md mx-auto space-y-2">' +
+                            '<div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">' +
+                                '<i class="ph-bold ph-books text-xl"></i>' +
+                            '</div>' +
+                            '<p class="text-sm font-bold text-slate-800 dark:text-slate-200">No subjects added yet</p>' +
+                            '<p class="text-xs text-slate-500 dark:text-slate-400">Open <strong>Editable Timetable &amp; Subjects</strong> to add your subjects and weekly class schedule.</p>' +
+                        '</div>' +
+                    '</td>' +
+                '</tr>';
+                return;
+            }
+
+            tbody.innerHTML = stats.map((s) => {
+                const isSafe = s.safeBuffer >= 0;
+                const pctStr = s.projectedPct.toFixed(1) + '%';
+                const barWidth = Math.max(0, Math.min(100, s.projectedPct));
+                const barColor = s.projectedPct >= state.threshold ? 'bg-emerald-500' : 'bg-rose-500';
+                const bufferBadge = s.safeBuffer > 0
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">+${s.safeBuffer} left</span>`
+                    : (s.safeBuffer === 0
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">0 left (Limit)</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">${s.safeBuffer} Over!</span>`);
+
+                return `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border ${escapeHtml(s.badge)}">${escapeHtml(s.code)}</span>
+                                <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(s.name)}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(s.scheduleSummary)}</p>
+                        </td>
+                        <td class="py-3.5 px-3 text-center">
+                            <select data-subj-mode="${escapeHtml(s.code)}" class="subj-mode-select px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                                <option value="L" ${s.mode === 'L' ? 'selected' : ''}>L Only</option>
+                                <option value="LT" ${s.mode === 'LT' ? 'selected' : ''}>L + T</option>
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="font-extrabold text-slate-900 dark:text-white">${s.conducted}</span>
+                            <span class="block text-[10px] text-slate-400">(${s.totalHours}h)</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-semibold text-slate-700 dark:text-slate-300">${s.minNeeded}</td>
+                        <td class="py-3.5 px-3 text-center">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${s.maxAbsent}</span>
+                        </td>
+                        <td class="py-3.5 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">${s.present}</td>
+                        <td class="py-3.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400">${s.absent}</td>
+                        <td class="py-3.5 px-3 text-center">${bufferBadge}</td>
+                        <td class="py-3.5 px-4 text-right min-w-[115px]">
+                            <span class="text-xs font-extrabold ${isSafe ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${pctStr}</span>
+                            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${barWidth}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.subj-mode-select').forEach((sel) => {
+                sel.addEventListener('change', (e) => {
+                    const code = e.target.getAttribute('data-subj-mode');
+                    state.subjectModes[code] = e.target.value;
+                    commitSave(`Updated ${code} mode`);
+                    renderAll();
+                });
+            });
+        }
+
+        function renderCalendar() {
+            const labelEl = document.getElementById('calendarMonthLabel');
+            const gridEl = document.getElementById('calendarGrid');
+            if (!labelEl || !gridEl) return;
+
+            const mObj = MONTHS_LIST[state.activeMonthIdx] || MONTHS_LIST[0];
+            labelEl.textContent = mObj.label;
+
+            const firstDay = new Date(mObj.year, mObj.month, 1);
+            const daysInMonth = new Date(mObj.year, mObj.month + 1, 0).getDate();
+            // Monday-first offset (Mon=0 .. Sun=6)
+            const startOffset = (firstDay.getDay() + 6) % 7;
+
+            let cellsHtml = '';
+            for (let i = 0; i < startOffset; i++) {
+                cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/50 dark:bg-slate-950/30 border border-transparent"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const ymd = `${mObj.year}-${String(mObj.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const info = inspectDate(ymd);
+                const isSelected = state.selectedDate === ymd;
+
+                let cellStyle = 'bg-slate-50/70 dark:bg-slate-950/50 border-slate-200/60 dark:border-slate-800/60 text-slate-400';
+                let badgeHtml = '';
+
+                if (info.type === 'holiday') {
+                    cellStyle = 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300';
+                    badgeHtml = `<span class="block truncate text-[10px] font-semibold text-rose-600 dark:text-rose-400">${escapeHtml(info.holiday.title)}</span>`;
+                } else if (info.type === 'midexam') {
+                    cellStyle = 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300';
+                    badgeHtml = `<span class="block truncate text-[10px] font-semibold text-amber-600 dark:text-amber-400">Mid-Exams</span>`;
+                } else if (info.type === 'teaching' || info.type === 'coverup') {
+                    const dayLogs = (state.attendance && state.attendance[ymd]) || {};
+                    const visibleSlots = info.slots.filter((sl) => !(getCourseMode(sl.course) === 'L' && sl.type !== 'L'));
+                    const pCount = visibleSlots.filter((sl) => dayLogs[sl.id] === 'present').length;
+                    const aCount = visibleSlots.filter((sl) => dayLogs[sl.id] === 'absent').length;
+
+                    if (aCount > 0) {
+                        cellStyle = 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-800 text-slate-900 dark:text-white';
+                    } else if (pCount > 0) {
+                        cellStyle = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-slate-900 dark:text-white';
+                    } else if (info.type === 'coverup') {
+                        cellStyle = 'bg-teal-50/80 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800/60 text-slate-900 dark:text-white';
+                    } else {
+                        cellStyle = 'bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-900/50 text-slate-900 dark:text-white';
+                    }
+
+                    if (pCount > 0 || aCount > 0) {
+                        badgeHtml = `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${aCount > 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/70 dark:text-rose-200' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-200'}">${pCount}P / ${aCount}A</span>`;
+                    } else {
+                        badgeHtml = `<span class="block truncate text-[10px] font-medium text-indigo-600 dark:text-indigo-400">${visibleSlots.length} att.</span>`;
+                    }
+                }
+
+                const ringClass = isSelected ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 shadow-md' : 'hover:border-indigo-400';
+
+                cellsHtml += `
+                    <button type="button" data-cal-date="${ymd}" class="cal-day-btn h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition ${cellStyle} ${ringClass}">
+                        <span class="text-xs font-extrabold">${day}</span>
+                        <div class="w-full overflow-hidden">${badgeHtml}</div>
+                    </button>
+                `;
+            }
+
+            gridEl.innerHTML = cellsHtml;
+            gridEl.querySelectorAll('.cal-day-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.selectedDate = btn.getAttribute('data-cal-date');
+                    renderCalendar();
+                    renderDayInspector();
+                });
+            });
+        }
+
+        function renderDayInspector() {
+            const titleEl = document.getElementById('inspectorDateTitle');
+            const badgeEl = document.getElementById('inspectorDayBadge');
+            const bodyEl = document.getElementById('inspectorBody');
+            if (!titleEl || !badgeEl || !bodyEl) return;
+
+            const ymd = state.selectedDate || '2026-11-16';
+            titleEl.textContent = formatHumanDate(ymd);
+            const info = inspectDate(ymd);
+
+            if (info.type === 'holiday') {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300';
+                badgeEl.textContent = 'Holiday';
+                bodyEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 space-y-1">
+                        <p class="text-sm font-bold flex items-center gap-1.5"><i class="ph-bold ph-confetti"></i> ${escapeHtml(info.holiday.title)}</p>
+                        <p class="text-xs opacity-90">No attendance is counted on this holiday.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (info.type !== 'teaching' && info.type !== 'coverup') {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                badgeEl.textContent = info.type === 'midexam' ? 'Mid-Exams' : 'No Classes';
+                bodyEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
+                        No regular lectures or tutorials are scheduled on this date.
+                    </div>
+                `;
+                return;
+            }
+
+            badgeEl.className = info.type === 'coverup'
+                ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300'
+                : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300';
+            badgeEl.textContent = info.type === 'coverup' ? `Cover-Up (${info.dayKey})` : `${info.dayKey} Timetable`;
+
+            const dayLogs = (state.attendance && state.attendance[ymd]) || {};
+            const visibleSlots = info.slots.filter((sl) => !(getCourseMode(sl.course) === 'L' && sl.type !== 'L'));
+
+            if (visibleSlots.length === 0) {
+                bodyEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
+                        No active class blocks for ${escapeHtml(info.dayKey)} under your current calculation mode.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="markFullPresentBtn" class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-check-circle"></i> Full Day Present
+                    </button>
+                    <button type="button" id="markFullAbsentBtn" class="py-2 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-x-circle"></i> Full Day Absent
+                    </button>
+                </div>
+            `;
+
+            html += visibleSlots.map((sl) => {
+                const curr = dayLogs[sl.id] || 'unmarked';
+                const hrsTag = sl.hours === 4 ? '4h = 1 Att.' : `${sl.hours}h`;
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(sl.course)} (${escapeHtml(sl.type)})</span>
+                                <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${hrsTag}</span>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escapeHtml(sl.room || 'TBA')}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-slot-id="${escapeHtml(sl.id)}" data-status="present" class="slot-mark-btn py-1.5 rounded-lg text-xs font-bold transition ${curr === 'present' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400'}">Present</button>
+                            <button type="button" data-slot-id="${escapeHtml(sl.id)}" data-status="absent" class="slot-mark-btn py-1.5 rounded-lg text-xs font-bold transition ${curr === 'absent' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-400'}">Absent</button>
+                            <button type="button" data-slot-id="${escapeHtml(sl.id)}" data-status="cancelled" class="slot-mark-btn py-1.5 rounded-lg text-xs font-bold transition ${curr === 'cancelled' ? 'bg-slate-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'}">No Class</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            bodyEl.innerHTML = html;
+
+            const fullPresBtn = document.getElementById('markFullPresentBtn');
+            const fullAbsBtn = document.getElementById('markFullAbsentBtn');
+            if (fullPresBtn) {
+                fullPresBtn.addEventListener('click', () => {
+                    if (!state.attendance[ymd]) state.attendance[ymd] = {};
+                    visibleSlots.forEach((sl) => { state.attendance[ymd][sl.id] = 'present'; });
+                    commitSave(`Marked ${ymd} Present`);
+                    renderAll();
+                });
+            }
+            if (fullAbsBtn) {
+                fullAbsBtn.addEventListener('click', () => {
+                    if (!state.attendance[ymd]) state.attendance[ymd] = {};
+                    visibleSlots.forEach((sl) => { state.attendance[ymd][sl.id] = 'absent'; });
+                    commitSave(`Marked ${ymd} Absent`);
+                    renderAll();
+                });
+            }
+
+            bodyEl.querySelectorAll('.slot-mark-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const slotId = btn.getAttribute('data-slot-id');
+                    const status = btn.getAttribute('data-status');
+                    if (!state.attendance[ymd]) state.attendance[ymd] = {};
+                    if (state.attendance[ymd][slotId] === status) {
+                        delete state.attendance[ymd][slotId];
+                    } else {
+                        state.attendance[ymd][slotId] = status;
+                    }
+                    commitSave('Updated attendance');
+                    renderAll();
+                });
+            });
+        }
+
+        function renderHolidaysTab() {
+            const listEl = document.getElementById('editableHolidaysList');
+            const covListEl = document.getElementById('coverupList');
+
+            const r = state.ranges;
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+            setVal('rangeP1Start', r.p1Start);
+            setVal('rangeP1End', r.p1End);
+            setVal('rangeMidStart', r.midStart);
+            setVal('rangeMidEnd', r.midEnd);
+            setVal('rangeP2Start', r.p2Start);
+            setVal('rangeP2End', r.p2End);
+
+            if (listEl) {
+                const sorted = [...(state.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
+                if (sorted.length === 0) {
+                    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No holidays added yet. Add any public or university holidays above.</p>`;
+                } else {
+                    listEl.innerHTML = sorted.map((h) => `
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                            <input type="checkbox" data-hol-toggle="${escapeHtml(h.id)}" ${h.active !== false ? 'checked' : ''} class="w-4 h-4 accent-indigo-600 cursor-pointer">
+                            <input type="date" data-hol-date="${escapeHtml(h.id)}" value="${escapeHtml(h.date)}" class="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <input type="text" data-hol-title="${escapeHtml(h.id)}" value="${escapeHtml(h.title)}" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <button type="button" data-hol-del="${escapeHtml(h.id)}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition" title="Delete holiday">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
+                    `).join('');
+
+                    listEl.querySelectorAll('[data-hol-toggle]').forEach((cb) => {
+                        cb.addEventListener('change', (e) => {
+                            const id = e.target.getAttribute('data-hol-toggle');
+                            const item = state.holidays.find((x) => x.id === id);
+                            if (item) item.active = e.target.checked;
+                            commitSave('Toggled holiday');
+                            renderAll();
+                        });
+                    });
+                    listEl.querySelectorAll('[data-hol-date]').forEach((inp) => {
+                        inp.addEventListener('change', (e) => {
+                            const id = e.target.getAttribute('data-hol-date');
+                            const item = state.holidays.find((x) => x.id === id);
+                            if (item && e.target.value) item.date = e.target.value;
+                            commitSave('Updated holiday date');
+                            renderAll();
+                        });
+                    });
+                    listEl.querySelectorAll('[data-hol-title]').forEach((inp) => {
+                        inp.addEventListener('change', (e) => {
+                            const id = e.target.getAttribute('data-hol-title');
+                            const item = state.holidays.find((x) => x.id === id);
+                            if (item) item.title = e.target.value.trim() || 'Holiday';
+                            commitSave('Updated holiday title');
+                            renderAll();
+                        });
+                    });
+                    listEl.querySelectorAll('[data-hol-del]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.getAttribute('data-hol-del');
+                            state.holidays = state.holidays.filter((x) => x.id !== id);
+                            commitSave('Deleted holiday');
+                            renderAll();
+                        });
+                    });
+                }
+            }
+
+            if (covListEl) {
+                if (!state.coverups || state.coverups.length === 0) {
+                    covListEl.innerHTML = `<p class="text-xs text-slate-400">No cover-up teaching days added.</p>`;
+                } else {
+                    covListEl.innerHTML = state.coverups.map((c, idx) => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/60 text-xs">
+                            <span class="font-bold text-teal-900 dark:text-teal-200">${escapeHtml(c.date)} → ${escapeHtml(c.dayKey)} Timetable</span>
+                            <button type="button" data-cov-del="${idx}" class="text-rose-600 hover:underline font-semibold">Remove</button>
+                        </div>
+                    `).join('');
+                    covListEl.querySelectorAll('[data-cov-del]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const idx = Number(btn.getAttribute('data-cov-del'));
+                            state.coverups.splice(idx, 1);
+                            commitSave('Removed cover-up day');
+                            renderAll();
+                        });
+                    });
+                }
+            }
+        }
+
+        function renderTimetableTab() {
+            const coursesListEl = document.getElementById('editableCoursesList');
+            const ttContainerEl = document.getElementById('editableTimetableContainer');
+            const newSlotCourseEl = document.getElementById('newSlotCourse');
+
+            if (newSlotCourseEl) {
+                if (state.courses.length === 0) {
+                    newSlotCourseEl.innerHTML = `<option value="">Add Subject First</option>`;
+                } else {
+                    newSlotCourseEl.innerHTML = state.courses.map((c) =>
+                        `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)}</option>`
+                    ).join('');
+                }
+            }
+
+            if (coursesListEl) {
+                if (state.courses.length === 0) {
+                    coursesListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No subjects yet. Add a subject code &amp; name above.</p>`;
+                } else {
+                    coursesListEl.innerHTML = state.courses.map((c, idx) => `
+                        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                            <button type="button" data-course-color="${idx}" class="w-7 h-7 rounded-lg border shrink-0 flex items-center justify-center ${escapeHtml(c.badge || BADGE_PALETTE[0].badge)}" title="Cycle badge color">
+                                <i class="ph-bold ph-palette text-xs"></i>
+                            </button>
+                            <input type="text" data-course-code="${idx}" value="${escapeHtml(c.code)}" class="w-24 px-2 py-1.5 rounded-lg text-xs font-extrabold uppercase bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <input type="text" data-course-name="${idx}" value="${escapeHtml(c.name)}" class="flex-1 min-w-[100px] px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <button type="button" data-course-del="${idx}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition" title="Delete subject">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
+                    `).join('');
+
+                    coursesListEl.querySelectorAll('[data-course-color]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const idx = Number(btn.getAttribute('data-course-color'));
+                            const currBadge = state.courses[idx].badge;
+                            const currPaletteIdx = BADGE_PALETTE.findIndex((p) => p.badge === currBadge);
+                            const nextPalette = BADGE_PALETTE[(currPaletteIdx + 1) % BADGE_PALETTE.length];
+                            state.courses[idx].badge = nextPalette.badge;
+                            commitSave('Updated subject color');
+                            renderAll();
+                        });
+                    });
+
+                    coursesListEl.querySelectorAll('[data-course-code]').forEach((inp) => {
+                        inp.addEventListener('change', (e) => {
+                            const idx = Number(e.target.getAttribute('data-course-code'));
+                            const oldCode = state.courses[idx].code;
+                            const newCode = e.target.value.trim().toUpperCase();
+                            if (!newCode || newCode === oldCode) return;
+                            if (state.courses.some((c, i) => i !== idx && c.code === newCode)) {
+                                showToast('Subject code already exists');
+                                renderTimetableTab();
+                                return;
+                            }
+                            state.courses[idx].code = newCode;
+                            ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((dk) => {
+                                (state.weeklySlots[dk] || []).forEach((sl) => {
+                                    if (sl.course === oldCode) sl.course = newCode;
+                                });
+                            });
+                            if (state.subjectModes && state.subjectModes[oldCode]) {
+                                state.subjectModes[newCode] = state.subjectModes[oldCode];
+                                delete state.subjectModes[oldCode];
+                            }
+                            commitSave(`Renamed ${oldCode} to ${newCode}`);
+                            renderAll();
+                        });
+                    });
+
+                    coursesListEl.querySelectorAll('[data-course-name]').forEach((inp) => {
+                        inp.addEventListener('change', (e) => {
+                            const idx = Number(e.target.getAttribute('data-course-name'));
+                            state.courses[idx].name = e.target.value.trim() || state.courses[idx].code;
+                            commitSave('Updated subject name');
+                            renderAll();
+                        });
+                    });
+
+                    coursesListEl.querySelectorAll('[data-course-del]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const idx = Number(btn.getAttribute('data-course-del'));
+                            const removedCode = state.courses[idx].code;
+                            state.courses.splice(idx, 1);
+                            ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((dk) => {
+                                state.weeklySlots[dk] = (state.weeklySlots[dk] || []).filter((sl) => sl.course !== removedCode);
+                            });
+                            commitSave(`Deleted ${removedCode}`);
+                            renderAll();
+                        });
+                    });
+                }
+            }
+
+            if (ttContainerEl) {
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+                let html = '';
+                days.forEach((dk) => {
+                    const slots = (state.weeklySlots && state.weeklySlots[dk]) || [];
+                    html += `
+                        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${dk}</span>
+                                <span class="text-[11px] text-slate-400">${slots.length} block${slots.length === 1 ? '' : 's'}</span>
+                            </div>
+                            ${slots.length === 0 ? `<p class="text-[11px] text-slate-400">No classes scheduled</p>` : slots.map((sl, sIdx) => `
+                                <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                    <select data-tt-move-day="${dk}|${sIdx}" class="px-2 py-1 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800">
+                                        ${days.map((dOpt) => `<option value="${dOpt}" ${dOpt === dk ? 'selected' : ''}>${dOpt}</option>`).join('')}
+                                    </select>
+                                    <select data-tt-course="${dk}|${sIdx}" class="px-2 py-1 rounded text-xs font-bold bg-slate-100 dark:bg-slate-800">
+                                        ${state.courses.map((c) => `<option value="${escapeHtml(c.code)}" ${c.code === sl.course ? 'selected' : ''}>${escapeHtml(c.code)}</option>`).join('')}
+                                    </select>
+                                    <select data-tt-type="${dk}|${sIdx}" class="px-2 py-1 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800">
+                                        <option value="L" ${sl.type === 'L' ? 'selected' : ''}>L</option>
+                                        <option value="T" ${sl.type === 'T' ? 'selected' : ''}>T</option>
+                                    </select>
+                                    <select data-tt-hours="${dk}|${sIdx}" class="px-2 py-1 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800">
+                                        <option value="2" ${Number(sl.hours) === 2 ? 'selected' : ''}>2h (1 Att.)</option>
+                                        <option value="4" ${Number(sl.hours) === 4 ? 'selected' : ''}>4h (1 Att.)</option>
+                                    </select>
+                                    <input type="text" data-tt-room="${dk}|${sIdx}" value="${escapeHtml(sl.room || '')}" placeholder="Room" class="w-24 flex-1 min-w-[70px] px-2 py-1 rounded text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+                                    <button type="button" data-tt-del="${dk}|${sIdx}" class="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded" title="Delete class block">
+                                        <i class="ph-bold ph-trash"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                });
+                ttContainerEl.innerHTML = html;
+
+                ttContainerEl.querySelectorAll('[data-tt-move-day]').forEach((sel) => {
+                    sel.addEventListener('change', (e) => {
+                        const [oldDay, idxStr] = e.target.getAttribute('data-tt-move-day').split('|');
+                        const newDay = e.target.value;
+                        if (oldDay === newDay) return;
+                        const [moved] = state.weeklySlots[oldDay].splice(Number(idxStr), 1);
+                        if (moved) state.weeklySlots[newDay].push(moved);
+                        commitSave(`Moved class to ${newDay}`);
+                        renderAll();
+                    });
+                });
+
+                ttContainerEl.querySelectorAll('[data-tt-course]').forEach((sel) => {
+                    sel.addEventListener('change', (e) => {
+                        const [dk, idxStr] = e.target.getAttribute('data-tt-course').split('|');
+                        state.weeklySlots[dk][Number(idxStr)].course = e.target.value;
+                        commitSave('Updated class subject');
+                        renderAll();
+                    });
+                });
+
+                ttContainerEl.querySelectorAll('[data-tt-type]').forEach((sel) => {
+                    sel.addEventListener('change', (e) => {
+                        const [dk, idxStr] = e.target.getAttribute('data-tt-type').split('|');
+                        state.weeklySlots[dk][Number(idxStr)].type = e.target.value;
+                        commitSave('Updated class type');
+                        renderAll();
+                    });
+                });
+
+                ttContainerEl.querySelectorAll('[data-tt-hours]').forEach((sel) => {
+                    sel.addEventListener('change', (e) => {
+                        const [dk, idxStr] = e.target.getAttribute('data-tt-hours').split('|');
+                        state.weeklySlots[dk][Number(idxStr)].hours = Number(e.target.value);
+                        commitSave('Updated block hours');
+                        renderAll();
+                    });
+                });
+
+                ttContainerEl.querySelectorAll('[data-tt-room]').forEach((inp) => {
+                    inp.addEventListener('change', (e) => {
+                        const [dk, idxStr] = e.target.getAttribute('data-tt-room').split('|');
+                        state.weeklySlots[dk][Number(idxStr)].room = e.target.value.trim();
+                        commitSave('Updated room');
+                        renderAll();
+                    });
+                });
+
+                ttContainerEl.querySelectorAll('[data-tt-del]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const [dk, idxStr] = btn.getAttribute('data-tt-del').split('|');
+                        state.weeklySlots[dk].splice(Number(idxStr), 1);
+                        commitSave('Removed class block');
+                        renderAll();
+                    });
+                });
+            }
+        }
+
+        function renderAll() {
+            const globalModeSelect = document.getElementById('globalModeSelect');
+            const thresholdInput = document.getElementById('thresholdInput');
+            if (globalModeSelect) globalModeSelect.value = state.mode;
+            if (thresholdInput) thresholdInput.value = state.threshold;
+
+            const emptyBanner = document.getElementById('emptySetupBanner');
+            if (emptyBanner) {
+                emptyBanner.classList.toggle('hidden', state.courses.length > 0);
+            }
+
+            const stats = computeAllCourseStats();
+            renderSummaryCards(stats);
+            renderSubjectTable(stats);
+            renderCalendar();
+            renderDayInspector();
+            renderHolidaysTab();
+            renderTimetableTab();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const bindEl = (id, eventName, handler) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(eventName, handler);
+            };
+
+            applyTheme();
+            switchTab(state.activeTab || 'overview');
+
+            bindEl('bannerGoTimetableBtn', 'click', () => switchTab('timetable'));
+            bindEl('bannerGoHolidaysBtn', 'click', () => switchTab('holidays'));
+
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+            });
+
+            bindEl('themeToggle', 'click', () => {
+                state.darkMode = !state.darkMode;
+                applyTheme();
+                commitSave('Changed theme');
+            });
+
+            bindEl('toggleAutoSaveBtn', 'click', () => {
+                state.autoSave = !state.autoSave;
+                updateAutoSaveUI(state.autoSave ? 'Local Auto-Save ON' : 'Auto-Save PAUSED', !state.autoSave && hasUnsavedChanges);
+                if (state.autoSave && hasUnsavedChanges) persistNow('Saved');
+            });
+
+            bindEl('saveNowBtn', 'click', () => persistNow('Saved'));
+
+            bindEl('globalModeSelect', 'change', (e) => {
+                state.mode = e.target.value;
+                state.subjectModes = {};
+                commitSave('Updated calculation mode');
+                renderAll();
+            });
+
+            bindEl('thresholdInput', 'change', (e) => {
+                state.threshold = Math.max(50, Math.min(100, Number(e.target.value) || 80));
+                commitSave('Updated target %');
+                renderAll();
+            });
+
+            bindEl('prevMonthBtn', 'click', () => {
+                state.activeMonthIdx = (state.activeMonthIdx - 1 + MONTHS_LIST.length) % MONTHS_LIST.length;
+                renderCalendar();
+            });
+
+            bindEl('nextMonthBtn', 'click', () => {
+                state.activeMonthIdx = (state.activeMonthIdx + 1) % MONTHS_LIST.length;
+                renderCalendar();
+            });
+
+            bindEl('jumpTodayBtn', 'click', () => {
+                const today = new Date();
+                state.selectedDate = toYMD(today);
+                const foundIdx = MONTHS_LIST.findIndex((m) => m.year === today.getFullYear() && m.month === today.getMonth());
+                if (foundIdx !== -1) state.activeMonthIdx = foundIdx;
+                renderCalendar();
+                renderDayInspector();
+            });
+
+            bindEl('addHolidayForm', 'submit', (e) => {
+                e.preventDefault();
+                const dateVal = document.getElementById('newHolidayDate').value;
+                const titleVal = document.getElementById('newHolidayTitle').value.trim();
+                if (!dateVal || !titleVal) return;
+                state.holidays.push({
+                    id: 'h_' + Date.now(),
+                    date: dateVal,
+                    title: titleVal,
+                    active: true
+                });
+                document.getElementById('newHolidayTitle').value = '';
+                commitSave('Added holiday');
+                renderAll();
+                showToast('Holiday added');
+            });
+
+            bindEl('saveRangesBtn', 'click', () => {
+                state.ranges.p1Start = document.getElementById('rangeP1Start').value;
+                state.ranges.p1End = document.getElementById('rangeP1End').value;
+                state.ranges.midStart = document.getElementById('rangeMidStart').value;
+                state.ranges.midEnd = document.getElementById('rangeMidEnd').value;
+                state.ranges.p2Start = document.getElementById('rangeP2Start').value;
+                state.ranges.p2End = document.getElementById('rangeP2End').value;
+                commitSave('Saved date ranges');
+                renderAll();
+                showToast('Semester date ranges saved');
+            });
+
+            bindEl('addCoverupForm', 'submit', (e) => {
+                e.preventDefault();
+                const d = document.getElementById('coverupDate').value;
+                const dk = document.getElementById('coverupDayKey').value;
+                if (!d) return;
+                state.coverups = (state.coverups || []).filter((c) => c.date !== d);
+                state.coverups.push({ date: d, dayKey: dk });
+                commitSave('Added cover-up day');
+                renderAll();
+                showToast('Cover-up teaching day added');
+            });
+
+            bindEl('addCourseForm', 'submit', (e) => {
+                e.preventDefault();
+                const code = document.getElementById('newCourseCode').value.trim().toUpperCase();
+                const name = document.getElementById('newCourseName').value.trim();
+                if (!code || !name) return;
+                if (state.courses.some((c) => c.code === code)) {
+                    showToast('Subject code already exists');
+                    return;
+                }
+                const palette = BADGE_PALETTE[state.courses.length % BADGE_PALETTE.length];
+                state.courses.push({ code, name, badge: palette.badge });
+                document.getElementById('newCourseCode').value = '';
+                document.getElementById('newCourseName').value = '';
+                commitSave(`Added ${code}`);
+                renderAll();
+                showToast(`Subject ${code} added`);
+            });
+
+            bindEl('addSlotForm', 'submit', (e) => {
+                e.preventDefault();
+                const day = document.getElementById('newSlotDay').value;
+                const course = document.getElementById('newSlotCourse').value;
+                const type = document.getElementById('newSlotType').value;
+                const hours = Number(document.getElementById('newSlotHours').value) || 2;
+                const room = document.getElementById('newSlotRoom').value.trim() || 'TBA';
+                if (!course) {
+                    showToast('Please add a subject first');
+                    return;
+                }
+                if (!state.weeklySlots[day]) state.weeklySlots[day] = [];
+                state.weeklySlots[day].push({
+                    id: `${course}_${type}_${Date.now()}`,
+                    course,
+                    type,
+                    hours,
+                    room
+                });
+                document.getElementById('newSlotRoom').value = '';
+                commitSave('Added class block');
+                renderAll();
+                showToast('Weekly timetable block added');
+            });
+
+            bindEl('exportJsonBtn', 'click', () => {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `uniattend_backup_${toYMD(new Date())}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported JSON backup');
+            });
+
+            bindEl('importJsonInput', 'change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(reader.result);
+                        state = {
+                            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+                            ...parsed
+                        };
+                        commitSave('Imported backup', true);
+                        applyTheme();
+                        renderAll();
+                        showToast('Backup restored successfully!');
+                    } catch (err) {
+                        showToast('Invalid JSON backup file');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            bindEl('resetAllBtn', 'click', () => {
+                const modal = document.getElementById('resetConfirmModal');
+                if (modal) modal.classList.remove('hidden');
+            });
+
+            bindEl('cancelResetBtn', 'click', () => {
+                const modal = document.getElementById('resetConfirmModal');
+                if (modal) modal.classList.add('hidden');
+            });
+
+            bindEl('confirmResetBtn', 'click', () => {
+                const keepDark = state.darkMode;
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                state.darkMode = keepDark;
+                persistNow('Cleared all data');
+                const modal = document.getElementById('resetConfirmModal');
+                if (modal) modal.classList.add('hidden');
+                applyTheme();
+                renderAll();
+                showToast('All attendance data has been wiped');
+            });
+
+            // Google Drive Sign-In, Profile & Sync Modal Controls
+            const openGdriveModal = () => {
+                const modal = document.getElementById('gdriveModal');
+                const cidInput = document.getElementById('gdriveClientIdInput');
+                const autoToggle = document.getElementById('gdriveAutoSyncToggle');
+                if (cidInput) cidInput.value = gdriveSession.clientId || '';
+                if (autoToggle) autoToggle.checked = gdriveSession.autoSync !== false;
+                updateGdriveUI();
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            bindEl('gdriveConnectBtn', 'click', openGdriveModal);
+            bindEl('userProfileChip', 'click', openGdriveModal);
+
+            bindEl('closeGdriveModalBtn', 'click', () => {
+                const modal = document.getElementById('gdriveModal');
+                if (modal) modal.classList.add('hidden');
+            });
+
+            bindEl('gdriveOneClickBtn', 'click', () => {
+                startOAuthFlow();
+            });
+
+            bindEl('saveClientIdBtn', 'click', () => {
+                const cidVal = (document.getElementById('gdriveClientIdInput').value || '').trim();
+                if (!cidVal) {
+                    showToast('Please paste your Google OAuth 2.0 Web Client ID');
+                    return;
+                }
+                startOAuthFlow(cidVal);
+            });
+
+            bindEl('connectWithTokenBtn', 'click', () => {
+                const tokVal = document.getElementById('gdriveAccessTokenInput').value;
+                connectWithAccessToken(tokVal);
+            });
+
+            bindEl('gdriveAutoSyncToggle', 'change', (e) => {
+                gdriveSession.autoSync = e.target.checked;
+                saveGdriveMeta();
+                if (gdriveSession.autoSync) scheduleGoogleDriveSync();
+            });
+
+            bindEl('gdriveSyncNowBtn', 'click', () => {
+                syncStateToGoogleDrive(false);
+            });
+
+            bindEl('gdrivePullBtn', 'click', () => {
+                pullStateFromGoogleDrive();
+            });
+
+            bindEl('gdriveDisconnectBtn', 'click', () => {
+                const tokenToRevoke = gdriveSession.accessToken;
+                if (tokenToRevoke && window.google && google.accounts && google.accounts.oauth2) {
+                    try { google.accounts.oauth2.revoke(tokenToRevoke, () => {}); } catch (e) { /* ignore */ }
+                }
+                gdriveSession.accessToken = '';
+                gdriveSession.expiresAt = 0;
+                gdriveSession.userName = '';
+                gdriveSession.userEmail = '';
+                gdriveSession.userAvatar = '';
+                gdriveSession.fileId = '';
+                saveGdriveMeta();
+                updateGdriveUI('Signed out');
+                const modal = document.getElementById('gdriveModal');
+                if (modal) modal.classList.add('hidden');
+                showToast('Signed out & session token cleared');
+            });
+
+            updateAutoSaveUI(state.autoSave ? 'Local Auto-Save ON' : 'Auto-Save PAUSED', false);
+            updateGdriveUI();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
