@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — UniSuite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <a href="./" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition">
+                    <i class="ph-bold ph-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base tracking-tight">UniSuite</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">100% Private</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Attendance &amp; GPA Tracker</p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <button id="themeToggleBtn" title="Toggle Light / Dark Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                    <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
+                </button>
+                <a href="./" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span>Back to App</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 space-y-2">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
+                    <i class="ph-bold ph-shield-check"></i>
+                    <span>Legal &amp; Data Protection</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Privacy Policy</h1>
+                <p class="text-xs sm:text-sm text-indigo-100 max-w-2xl">
+                    How UniSuite protects your academic records with a 100% local-first architecture and restricted personal Google Drive backups.
+                </p>
+                <p class="text-[11px] text-indigo-200 pt-1">Last updated: December 1, 2026</p>
+            </div>
+            <i class="ph-duotone ph-lock-key text-white/10 text-9xl absolute -right-4 -bottom-4 pointer-events-none"></i>
+        </div>
+    </div>
+
+    <!-- Main Policy Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+
+        <!-- Section 1 -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-hard-drives text-lg"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold">1. Overview &amp; Local-First Architecture</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>UniSuite</strong> (hosted at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-semibold">sahanlkx.github.io</code>) is a client-side academic utility built for university students to track lecture attendance and calculate Semester/Cumulative GPA. We do <strong>not</strong> operate any backend servers, external databases, analytics trackers, or third-party advertising networks.
+            </p>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-google-drive-logo text-lg"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold">2. Google Drive API &amp; Limited Scope Usage</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                If you voluntarily choose to sign in with Google to enable cloud backup, UniSuite requests access solely to the restricted <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-semibold">https://www.googleapis.com/auth/drive.file</code> scope and basic profile information (name, email, and profile picture) to display your active session.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-1">
+                    <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                        <i class="ph-bold ph-check-circle"></i> App-Created Files Only
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        UniSuite can only create, read, and update its own two backup files: <code>uniattend_sync.json</code> and <code>unigpa_sync.json</code>.
+                    </p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-1">
+                    <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <i class="ph-bold ph-eye-slash"></i> Zero Access to Other Files
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        UniSuite cannot view, list, modify, or delete any other personal files, photos, or folders in your Google Drive.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-database text-lg"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold">3. How Your Data Is Stored</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                All subjects, weekly timetables, semester holidays, attendance logs, and GPA records remain exclusively inside your browser's <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold">localStorage</code> and, when signed in, inside your own Google Drive account. Your academic records are never transmitted to or shared with the developer or any third party.
+            </p>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-user-circle-gear text-lg"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold">4. Revoking Access &amp; Deleting Data</h2>
+            </div>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                <li class="flex items-start gap-2">
+                    <i class="ph-bold ph-sign-out text-rose-500 mt-0.5 shrink-0"></i>
+                    <span>Click <strong>Sign Out</strong> in the top bar of UniSuite at any time to immediately remove your active session token from your browser.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="ph-bold ph-trash text-rose-500 mt-0.5 shrink-0"></i>
+                    <span>Delete <code>uniattend_sync.json</code> and <code>unigpa_sync.json</code> directly from your Google Drive whenever you wish.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="ph-bold ph-link-break text-rose-500 mt-0.5 shrink-0"></i>
+                    <span>Revoke UniSuite's permissions permanently via your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener" class="text-indigo-600 dark:text-indigo-400 font-semibold underline hover:opacity-80">Google Account Permissions</a> page.</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h2 class="text-base font-extrabold">5. Developer Contact</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Questions or feedback regarding privacy and data security?</p>
+            </div>
+            <a href="mailto:laksitha960@gmail.com" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                <i class="ph-bold ph-envelope-simple text-indigo-600 dark:text-indigo-400 text-base"></i>
+                <span>laksitha960@gmail.com</span>
+            </a>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-8 mt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <span>© 2026 UniSuite — Attendance &amp; GPA Tracker</span>
+        <div class="flex items-center gap-4 font-semibold">
+            <a href="./" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Home</a>
+            <a href="terms.html" class="text-indigo-600 dark:text-indigo-400 hover:underline transition">Terms of Service →</a>
+        </div>
+    </footer>
+
+    <script>
+        const THEME_KEY = 'unisuite_theme_v1';
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                icon.className = 'ph-bold ph-sun text-base';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'ph-bold ph-moon text-base';
+            }
+            localStorage.setItem(THEME_KEY, theme);
+        }
+        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
+    </script>
+</body>
+</html>
