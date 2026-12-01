@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -109,381 +110,6 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- TOOL 1: UNIATTEND TRACKER                                             -->
-    <!-- ===================================================================== -->
-    <main id="attendAppView" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <!-- Empty Starter Banner -->
-        <div id="emptyStarterBanner" class="hidden bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                    <i class="ph-bold ph-sparkle text-xl"></i>
-                </div>
-                <div>
-                    <h2 class="font-bold text-base text-slate-900 dark:text-white">Welcome to UniAttend — Clean Starter Workspace</h2>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Add your subjects, weekly timetable, and holidays—or load the sample Semester I template to explore.</p>
-                </div>
-            </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Add your subjects, weekly timetable, and holidays—or import a shared timetable/holidays JSON file.</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button id="goToSetupBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                    + Add My Subjects
-                </button>
-            </div>
-        </div>
-
-        <!-- Sub-Navigation & Global Attendance Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <button data-tab="dashboard" class="attend-tab tab-active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                    <i class="ph-bold ph-squares-four"></i> Dashboard & Calendar
-                </button>
-                <button data-tab="holidays" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition">
-                    <i class="ph-bold ph-calendar-x"></i> Editable Holidays & Dates
-                </button>
-                <button data-tab="timetable" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition">
-                    <i class="ph-bold ph-table"></i> Editable Timetable & Subjects
-                </button>
-            </div>
-
-            <div class="flex items-center gap-3 flex-wrap">
-                <div class="flex items-center gap-1.5">
-                    <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Mode:</label>
-                    <select id="modeSelect" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                        <option value="L">Lectures Only (L)</option>
-                        <option value="LT">Lectures + Tutorials (L+T)</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Target %:</label>
-                    <input id="thresholdInput" type="number" min="50" max="100" value="80" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center">
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 1: DASHBOARD & CALENDAR -->
-        <section id="tab-dashboard" class="attend-section space-y-6">
-            <!-- Subject Attendance Allowance Table -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="font-bold text-base">Subject Absentee Allowance & Live Attendance</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">1 consecutive session block on a day (2h or 4h) = 1 attendance signature</p>
-                    </div>
-                    <span id="teachingDaysBadge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">0 Teaching Days</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                                <th class="py-3 px-4">Subject</th>
-                                <th class="py-3 px-3 text-center">Conducted</th>
-                                <th class="py-3 px-3 text-center">Min Needed</th>
-                                <th class="py-3 px-3 text-center">Max Absent</th>
-                                <th class="py-3 px-3 text-center">Present</th>
-                                <th class="py-3 px-3 text-center">Absent</th>
-                                <th class="py-3 px-3 text-center">Safe Absent Left</th>
-                                <th class="py-3 px-4">Projected %</th>
-                            </tr>
-                        </thead>
-                        <tbody id="statsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Interactive Calendar + Selected Day Inspector -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Calendar Card -->
-                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div class="flex items-center gap-2">
-                            <button id="prevMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
-                                <i class="ph-bold ph-caret-left"></i>
-                            </button>
-                            <h3 id="calendarMonthTitle" class="font-bold text-base min-w-[150px] text-center">Month Year</h3>
-                            <button id="nextMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
-                                <i class="ph-bold ph-caret-right"></i>
-                            </button>
-                        </div>
-                        <button id="jumpTodayBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
-                            Today
-                        </button>
-                    </div>
-
-                    <!-- Legend -->
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-3">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Teaching</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Holiday</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Mid-Exam</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> Cover-Up</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Logged</span>
-                    </div>
-
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-1.5">
-                        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-rose-400">Sat</div><div class="text-rose-400">Sun</div>
-                    </div>
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
-                </div>
-
-                <!-- Day Inspector Card -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
-                    <div id="dayInspectorContent" class="space-y-4"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 2: EDITABLE HOLIDAYS & DATE RANGES -->
-        <section id="tab-holidays" class="attend-section hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Holidays List -->
-            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="font-bold text-base">Editable Semester Holidays</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Toggle, edit, or add holidays—attendance limits recalculate instantly</p>
-                    </div>
-                    <!-- Independent Holidays Export / Import -->
-                    <div class="flex items-center gap-2">
-                        <button id="exportHolidaysBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-                            <i class="ph-bold ph-export"></i> Export Holidays
-                        </button>
-                        <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
-                            <i class="ph-bold ph-download-simple"></i> Import Holidays
-                            <input id="importHolidaysInput" type="file" accept=".json" class="hidden">
-                        </label>
-                    </div>
-                </div>
-
-                <form id="addHolidayForm" class="flex flex-wrap items-center gap-2">
-                    <input id="newHolidayDate" type="date" required class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                    <input id="newHolidayTitle" type="text" placeholder="Holiday title (e.g., Poya Day)" required class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ Add Holiday</button>
-                </form>
-
-                <div id="holidaysListContainer" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[460px] overflow-y-auto"></div>
-            </div>
-
-            <!-- Teaching Date Ranges & Cover-Up Days -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-5">
-                <div>
-                    <h3 class="font-bold text-base mb-1">Teaching & Mid-Exam Ranges</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Set Phase 1, Mid-Exams (excluded), and Phase 2 dates</p>
-                    <div class="space-y-2.5 text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-500">Phase 1 Start</span>
-                            <input data-range="p1Start" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-500">Phase 1 End</span>
-                            <input data-range="p1End" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-amber-600">Mid-Exams Start</span>
-                            <input data-range="midStart" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-amber-600">Mid-Exams End</span>
-                            <input data-range="midEnd" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-500">Phase 2 Start</span>
-                            <input data-range="p2Start" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-slate-500">Phase 2 End</span>
-                            <input data-range="p2End" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                    <h3 class="font-bold text-sm">Cover-Up Teaching Days</h3>
-                    <form id="addCoverupForm" class="flex items-center gap-2">
-                        <input id="newCoverupDate" type="date" required class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                        <select id="newCoverupDay" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                            <option value="Mon">Mon</option><option value="Tue">Tue</option><option value="Wed">Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
-                        </select>
-                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">+ Add</button>
-                    </form>
-                    <div id="coverupsListContainer" class="space-y-1.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: EDITABLE TIMETABLE & SUBJECTS -->
-        <section id="tab-timetable" class="attend-section hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Subjects Manager -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
-                <div>
-                    <h2 class="font-bold text-base">Editable Subjects</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Edit subject codes, names, or badge colors inline</p>
-                </div>
-
-                <form id="addCourseForm" class="flex flex-wrap gap-2">
-                    <input id="newCourseCode" type="text" placeholder="Code (e.g. FIN2370)" required class="w-28 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase">
-                    <input id="newCourseName" type="text" placeholder="Subject Name" required class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add</button>
-                </form>
-
-                <div id="coursesListContainer" class="space-y-2 max-h-[480px] overflow-y-auto"></div>
-            </div>
-
-            <!-- Weekly Timetable Blocks Manager -->
-            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="font-bold text-base">Editable Weekly Timetable Blocks</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Each consecutive class block (2h or 4h) counts as 1 attendance signature</p>
-                    </div>
-                    <!-- Independent Timetable Export / Import -->
-                    <div class="flex items-center gap-2">
-                        <button id="exportTimetableBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-                            <i class="ph-bold ph-export"></i> Export Timetable
-                        </button>
-                        <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
-                            <i class="ph-bold ph-download-simple"></i> Import Timetable
-                            <input id="importTimetableInput" type="file" accept=".json" class="hidden">
-                        </label>
-                    </div>
-                </div>
-
-                <form id="addSlotForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                    <select id="newSlotDay" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                        <option value="Mon">Monday</option><option value="Tue">Tuesday</option><option value="Wed">Wednesday</option><option value="Thu">Thursday</option><option value="Fri">Friday</option>
-                    </select>
-                    <select id="newSlotCourse" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"></select>
-                    <select id="newSlotType" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                        <option value="L">Lecture (L)</option><option value="T">Tutorial (T)</option>
-                    </select>
-                    <select id="newSlotHours" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                        <option value="2">2 Hours (1 Att.)</option><option value="4">4 Hours (1 Att.)</option>
-                    </select>
-                    <input id="newSlotRoom" type="text" placeholder="Room / Time" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                    <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add Block</button>
-                </form>
-
-                <div id="timetableSlotsContainer" class="space-y-4 max-h-[480px] overflow-y-auto"></div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- TOOL 2: GPA TRACKER                                                   -->
-    <!-- ===================================================================== -->
-    <main id="gpaAppView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <!-- Top GPA & Degree Class Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Cumulative GPA (CGPA)</div>
-                <div class="mt-2 flex items-baseline gap-2">
-                    <span id="cgpaValue" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0.00</span>
-                    <span class="text-xs font-semibold text-slate-400">/ 4.00</span>
-                </div>
-                <p id="targetGpaCompare" class="text-xs text-slate-500 mt-1">Target GPA: 3.70</p>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Degree Class Standing</div>
-                <div id="degreeClassTitle" class="mt-2 text-xl font-extrabold text-emerald-600 dark:text-emerald-400">No Modules Yet</div>
-                <p id="degreeClassHint" class="text-xs text-slate-500 mt-1">Add modules below to calculate standing</p>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">GPA Credits Evaluated</div>
-                <div id="totalCreditsValue" class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
-                <p id="totalModulesCount" class="text-xs text-slate-500 mt-1">0 graded modules</p>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Target GPA</span>
-                    <input id="targetGpaInput" type="number" step="0.05" min="0" max="4" value="3.70" class="w-20 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center">
-                </div>
-                <div class="flex items-center gap-2 mt-3">
-                    <button id="importFromAttendBtn" class="w-full px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
-                        Import Subjects from UniAttend
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Degree Class Standing Breakdown Bar -->
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">University Degree Classification Bands</div>
-            <div id="classBandsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
-        </div>
-
-        <!-- Semesters Header & Add Semester Button -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-bold text-lg">Semesters & Module Grades</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Automatically synced to <code class="font-mono">unigpa_sync.json</code> when signed in</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <button id="exportGpaBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-                    <i class="ph-bold ph-export"></i> Export GPA
-                </button>
-                <label class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
-                    <i class="ph-bold ph-download-simple"></i> Import GPA
-                    <input id="importGpaInput" type="file" accept=".json" class="hidden">
-                </label>
-                <button id="addGpaSemesterBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i class="ph-bold ph-plus"></i> Add Semester
-                </button>
-            </div>
-        </div>
-
-        <div id="gpaSemestersContainer" class="space-y-5"></div>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- GOOGLE DRIVE SIMPLE SIGN-IN MODAL                                     -->
-    <!-- ===================================================================== -->
-    <div id="driveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-                        <i class="ph-bold ph-google-logo text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-base">Sign in to Personal Google Drive</h3>
-                        <p class="text-[11px] text-slate-500">Quick Access Token (No setup needed)</p>
-                    </div>
-                </div>
-                <button id="closeDriveModalBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                <p class="font-bold text-slate-800 dark:text-white">How to connect in 2 simple steps:</p>
-                <ol class="list-decimal list-inside space-y-1">
-                    <li>Click <strong>1. Get Token</strong>, authorize <code class="text-indigo-600 dark:text-indigo-400">drive.file</code>, and copy the Access Token.</li>
-                    <li>Paste it below and click <strong>Sign In & Sync</strong>.</li>
-                </ol>
-                <a href="https://developers.google.com/oauthplayground/#step1&scopes=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&url=https%3A%2F%2F&content_type=application%2Fjson&http_method=GET&useDefaultOauthCred=unchecked&oauthEndpointSelect=Google&oauthAuthEndpointValue=https%3A%2F%2Faccounts.google.com%2Fo%2Foauth2%2Fv2%2Fauth&oauthTokenEndpointValue=https%3A%2F%2Foauth2.googleapis.com%2Ftoken&includeCredentials=unchecked" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">
-                    <i class="ph-bold ph-arrow-square-out"></i> 1. Get Token
-                </a>
-            </div>
-
-            <div class="space-y-2">
-                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">2. Paste Access Token</label>
-                <input id="driveAccessTokenInput" type="password" placeholder="ya29.a0..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button id="connectAndPushBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                    Sign In & Sync
-                </button>
-                <button id="connectAndPullBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                    Sign In & Restore
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- DANGER RESET CONFIRMATION MODAL                                       -->
     <!-- ===================================================================== -->
     <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
@@ -510,22 +136,287 @@
     <!-- Toast Notification -->
     <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg"></div>
 
+    <!-- ===================================================================== -->
+    <!-- MAIN WORKSPACE CONTAINER (UNIATTEND + GPA TRACKER)                    -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- TOOL 1: UNIATTEND TRACKER                                         -->
+        <!-- ================================================================= -->
+        <section id="attendAppView" class="space-y-6">
+            <!-- Empty Starter Banner -->
+            <div id="emptyStarterBanner" class="hidden p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="font-extrabold text-sm text-indigo-900 dark:text-indigo-200">Welcome to UniAttend — Your Workspace is Ready</h2>
+                    <p class="text-xs text-indigo-700 dark:text-indigo-300">Start by adding your subjects and weekly timetable slots, or import a shared timetable/holidays JSON.</p>
+                </div>
+                <button id="goToSetupBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                    + Add My Subjects & Timetable
+                </button>
+            </div>
+
+            <!-- Sub-navigation & Mode Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button data-tab="dashboard" class="attend-tab tab-active px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        📊 Dashboard & Calendar
+                    </button>
+                    <button data-tab="holidays" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        📅 Editable Holidays & Dates
+                    </button>
+                    <button data-tab="timetable" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        📚 Editable Timetable & Subjects
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="font-bold text-slate-500">Count:</span>
+                        <select id="modeSelect" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs">
+                            <option value="L">Lectures Only (L)</option>
+                            <option value="LT">Lectures + Tutorials (L+T)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span class="font-bold text-slate-500">Target %:</span>
+                        <input id="thresholdInput" type="number" min="50" max="100" value="80" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs text-center">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 1: DASHBOARD & CALENDAR -->
+            <div id="tab-dashboard" class="attend-section space-y-6">
+                <!-- Subject Summary Table -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-extrabold text-sm">Subject Absentee Allowance & Live Attendance</h2>
+                            <p class="text-[11px] text-slate-500">1 session block (2h or 4h) = 1 attendance unit</p>
+                        </div>
+                        <span id="teachingDaysBadge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">0 Teaching Days</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                                    <th class="py-3 px-4">Subject</th>
+                                    <th class="py-3 px-3 text-center">Conducted</th>
+                                    <th class="py-3 px-3 text-center">Min Req.</th>
+                                    <th class="py-3 px-3 text-center">Max Absent</th>
+                                    <th class="py-3 px-3 text-center">Present</th>
+                                    <th class="py-3 px-3 text-center">Absent</th>
+                                    <th class="py-3 px-3 text-center">Safe Left</th>
+                                    <th class="py-3 px-4">Projected %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Interactive Calendar + Selected Day Inspector -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button id="prevMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold transition"><i class="ph-bold ph-caret-left"></i></button>
+                                <h3 id="calendarMonthTitle" class="font-extrabold text-base min-w-[160px] text-center">November 2026</h3>
+                                <button id="nextMonthBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold transition"><i class="ph-bold ph-caret-right"></i></button>
+                            </div>
+                            <button id="jumpTodayBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">Today</button>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400">
+                            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-rose-400">Sat</div><div class="text-rose-400">Sun</div>
+                        </div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                    </div>
+
+                    <div id="dayInspectorContent" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: EDITABLE HOLIDAYS & DATES -->
+            <div id="tab-holidays" class="attend-section hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-base">Editable Semester Holidays</h3>
+                            <p class="text-xs text-slate-500">Holidays on teaching days are automatically deducted from total sessions.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="exportHolidaysBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 transition">
+                                <i class="ph-bold ph-download-simple"></i> Export Holidays
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                                <i class="ph-bold ph-upload-simple"></i> Import Holidays
+                                <input id="importHolidaysInput" type="file" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <form id="addHolidayForm" class="flex flex-wrap gap-2">
+                        <input id="newHolidayDate" type="date" required class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <input id="newHolidayTitle" type="text" placeholder="Holiday title (e.g., Poya Day)" required class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ Add Holiday</button>
+                    </form>
+
+                    <div id="holidaysListContainer" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[420px] overflow-y-auto"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5">
+                    <div class="space-y-3">
+                        <h3 class="font-extrabold text-base">Teaching & Exam Ranges</h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Phase 1 Start</span><input data-range="p1Start" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Phase 1 End</span><input data-range="p1End" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Mid-Exams Start</span><input data-range="midStart" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Mid-Exams End</span><input data-range="midEnd" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Phase 2 Start</span><input data-range="p2Start" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                            <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-500">Phase 2 End</span><input data-range="p2End" type="date" class="range-input px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <h4 class="font-extrabold text-sm">Cover-Up Teaching Days</h4>
+                        <form id="addCoverupForm" class="flex gap-2">
+                            <input id="newCoverupDate" type="date" required class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                            <select id="newCoverupDay" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                                <option value="Mon">Mon</option><option value="Tue">Tue</option><option value="Wed" selected>Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
+                            </select>
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">+ Add</button>
+                        </form>
+                        <div id="coverupsListContainer" class="space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: EDITABLE TIMETABLE & SUBJECTS -->
+            <div id="tab-timetable" class="attend-section hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                    <h3 class="font-extrabold text-base">Editable Subjects</h3>
+                    <form id="addCourseForm" class="flex flex-wrap gap-2">
+                        <input id="newCourseCode" type="text" placeholder="Code (e.g. FIN2370)" required class="w-28 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold uppercase">
+                        <input id="newCourseName" type="text" placeholder="Subject Name" required class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add</button>
+                    </form>
+                    <div id="coursesListContainer" class="space-y-2 max-h-[440px] overflow-y-auto"></div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-base">Editable Weekly Timetable Blocks</h3>
+                            <p class="text-xs text-slate-500">4-hour continuous blocks count as 1 single attendance unit.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="exportTimetableBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 transition">
+                                <i class="ph-bold ph-download-simple"></i> Export Timetable
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                                <i class="ph-bold ph-upload-simple"></i> Import Timetable
+                                <input id="importTimetableInput" type="file" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <form id="addSlotForm" class="flex flex-wrap gap-2">
+                        <select id="newSlotDay" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                            <option value="Mon">Mon</option><option value="Tue">Tue</option><option value="Wed">Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
+                        </select>
+                        <select id="newSlotCourse" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"></select>
+                        <select id="newSlotType" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                            <option value="L">Lecture (L)</option><option value="T">Tutorial (T)</option>
+                        </select>
+                        <select id="newSlotHours" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                            <option value="2">2h (1 Att.)</option><option value="4">4h (1 Att.)</option>
+                        </select>
+                        <input id="newSlotRoom" type="text" placeholder="Room / Hall" class="flex-1 min-w-[100px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Add Slot</button>
+                    </form>
+
+                    <div id="timetableSlotsContainer" class="space-y-4 max-h-[440px] overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TOOL 2: GPA TRACKER & DEGREE CLASS STANDING                       -->
+        <!-- ================================================================= -->
+        <section id="gpaAppView" class="hidden space-y-6">
+            <!-- Top Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cumulative GPA (CGPA)</div>
+                    <div id="cgpaValue" class="mt-2 text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0.00</div>
+                    <div id="targetGpaCompare" class="mt-1 text-xs text-slate-500">Target GPA: 3.70</div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Degree Class Standing</div>
+                    <div id="degreeClassTitle" class="mt-2 text-xl font-extrabold text-slate-400">No Modules Yet</div>
+                    <div id="degreeClassHint" class="mt-1 text-xs text-slate-500">Add graded modules below to see class standing</div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">GPA Credits Evaluated</div>
+                    <div id="totalCreditsValue" class="mt-2 text-3xl font-extrabold">0</div>
+                    <div id="totalModulesCount" class="mt-1 text-xs text-slate-500">0 graded modules</div>
+                </div>
+            </div>
+
+            <!-- Degree Classification Breakdown -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Degree Class Standing Breakdown</span>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="font-bold text-slate-500">Target GPA:</span>
+                        <input id="targetGpaInput" type="number" min="0" max="4" step="0.01" value="3.70" class="w-20 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-center">
+                    </div>
+                </div>
+                <div id="classBandsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- GPA Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="addGpaSemesterBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ Add Semester</button>
+                    <button id="importFromAttendBtn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition">
+                        ↙ Import Subjects from UniAttend
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="exportGpaBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 transition">
+                        <i class="ph-bold ph-download-simple"></i> Export GPA
+                    </button>
+                    <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                        <i class="ph-bold ph-upload-simple"></i> Import GPA
+                        <input id="importGpaInput" type="file" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Semesters Container -->
+            <div id="gpaSemestersContainer" class="space-y-4"></div>
+        </section>
+    </main>
+
     <script>
         // =========================================================================
-        // 1. DEFAULT EMPTY & SAMPLE DATA MODELS
+        // 1. CORE STORAGE KEYS, DEFAULT STATE & CALCULATION HELPERS
         // =========================================================================
-        const ATTEND_STORAGE_KEY = 'unisuite_attend_v1';
-        const GPA_STORAGE_KEY = 'unisuite_gpa_v1';
-        const THEME_STORAGE_KEY = 'unisuite_theme_v1';
+        const ATTEND_STORAGE_KEY = 'unisuite_attend_state_v1';
+        const GPA_STORAGE_KEY = 'unisuite_gpa_state_v1';
         const ACTIVE_APP_KEY = 'unisuite_active_app_v1';
-
-        const COURSE_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6', '#f97316', '#14b8a6'];
+        const THEME_STORAGE_KEY = 'unisuite_theme_v1';
+        const COURSE_COLORS = ['#f97316', '#d946ef', '#10b981', '#f59e0b', '#0ea5e9', '#6366f1', '#ec4899', '#14b8a6'];
 
         function createEmptyAttendState() {
             return {
                 mode: 'L',
                 threshold: 80,
-                selectedDate: new Date().toISOString().slice(0, 10),
+                selectedDate: formatYmd(new Date()),
                 courses: [],
                 weeklySlots: { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [] },
                 ranges: {
@@ -546,7 +437,7 @@
             return {
                 targetGpa: 3.70,
                 semesters: [
-                    { id: 'sem_1', name: 'Year 1 — Semester I', modules: [] }
+                    { id: 'sem_1', name: 'Semester 1', modules: [] }
                 ]
             };
         }
@@ -557,11 +448,11 @@
             return {
                 ...base,
                 ...raw,
-                courses: Array.isArray(raw.courses) ? raw.courses : base.courses,
-                weeklySlots: { ...base.weeklySlots, ...(raw.weeklySlots || {}) },
+                weeklySlots: { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], ...(raw.weeklySlots || {}) },
                 ranges: { ...base.ranges, ...(raw.ranges || {}) },
-                holidays: Array.isArray(raw.holidays) ? raw.holidays : base.holidays,
-                coverups: Array.isArray(raw.coverups) ? raw.coverups : base.coverups,
+                courses: Array.isArray(raw.courses) ? raw.courses : [],
+                holidays: Array.isArray(raw.holidays) ? raw.holidays : [],
+                coverups: Array.isArray(raw.coverups) ? raw.coverups : [],
                 attendance: raw.attendance && typeof raw.attendance === 'object' ? raw.attendance : {}
             };
         }
@@ -570,66 +461,9 @@
             const base = createEmptyGpaState();
             if (!raw || typeof raw !== 'object') return base;
             return {
-                targetGpa: typeof raw.targetGpa === 'number' ? raw.targetGpa : 3.70,
-                semesters: Array.isArray(raw.semesters) && raw.semesters.length ? raw.semesters : base.semesters
+                targetGpa: Number(raw.targetGpa) || 3.70,
+                semesters: Array.isArray(raw.semesters) && raw.semesters.length > 0 ? raw.semesters : base.semesters
             };
-        }
-
-        let state = (() => {
-            try {
-                const saved = localStorage.getItem(ATTEND_STORAGE_KEY);
-                return saved ? mergeWithDefaults(JSON.parse(saved)) : createEmptyAttendState();
-            } catch (e) { return createEmptyAttendState(); }
-        })();
-
-        let gpaState = (() => {
-            try {
-                const saved = localStorage.getItem(GPA_STORAGE_KEY);
-                return saved ? mergeGpaDefaults(JSON.parse(saved)) : createEmptyGpaState();
-            } catch (e) { return createEmptyGpaState(); }
-        })();
-
-        let activeApp = localStorage.getItem(ACTIVE_APP_KEY) || 'attend';
-        let activeCalendarMonth = new Date(2026, 10, 1);
-
-        // =========================================================================
-        // 2. LOCAL PERSISTENCE & REAL-TIME SYNC TRIGGER
-        // =========================================================================
-        function persistLocalOnly() {
-            try { localStorage.setItem(ATTEND_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        }
-
-        function persistGpaLocalOnly() {
-            try { localStorage.setItem(GPA_STORAGE_KEY, JSON.stringify(gpaState)); } catch (e) {}
-        }
-
-        function saveAllAndSync() {
-            persistLocalOnly();
-            persistGpaLocalOnly();
-            const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            document.getElementById('localSaveStatus').textContent = `Saved locally at ${t}`;
-            if (gdrive.accessToken) {
-                clearTimeout(gdrive.syncTimer);
-                gdrive.syncTimer = setTimeout(() => pushBothToGoogleDrive(), 800);
-            }
-        }
-
-        function showToast(msg) {
-            const box = document.getElementById('toastBox');
-            box.textContent = msg;
-            box.classList.remove('hidden');
-            clearTimeout(box._timer);
-            box._timer = setTimeout(() => box.classList.add('hidden'), 3200);
-        }
-
-        // =========================================================================
-        // 3. ATTENDANCE CALCULATION ENGINE
-        // =========================================================================
-        const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-        function parseYmd(ymd) {
-            const [y, m, d] = ymd.split('-').map(Number);
-            return new Date(y, m - 1, d);
         }
 
         function formatYmd(dt) {
@@ -639,12 +473,68 @@
             return `${y}-${m}-${d}`;
         }
 
-        function inspectDate(ymd) {
-            const holiday = state.holidays.find(h => h.active !== false && h.date === ymd);
-            if (holiday) return { type: 'holiday', holiday, slots: [] };
+        function parseYmd(ymd) {
+            const [y, m, d] = (ymd || '2026-11-16').split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
 
-            const coverup = state.coverups.find(c => c.date === ymd);
-            if (coverup) return { type: 'coverup', dayKey: coverup.dayKey, slots: state.weeklySlots[coverup.dayKey] || [] };
+        let state = (() => {
+            try { return mergeWithDefaults(JSON.parse(localStorage.getItem(ATTEND_STORAGE_KEY))); }
+            catch (e) { return createEmptyAttendState(); }
+        })();
+
+        let gpaState = (() => {
+            try { return mergeGpaDefaults(JSON.parse(localStorage.getItem(GPA_STORAGE_KEY))); }
+            catch (e) { return createEmptyGpaState(); }
+        })();
+
+        let activeApp = localStorage.getItem(ACTIVE_APP_KEY) || 'attend';
+        let activeCalendarMonth = (() => {
+            const d = parseYmd(state.selectedDate);
+            return new Date(d.getFullYear(), d.getMonth(), 1);
+        })();
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(box._timer);
+            box._timer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function persistLocalOnly() {
+            try {
+                localStorage.setItem(ATTEND_STORAGE_KEY, JSON.stringify(state));
+                const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const el = document.getElementById('localSaveStatus');
+                if (el) el.textContent = `Auto-saved locally at ${t}`;
+            } catch (e) {}
+        }
+
+        function persistGpaLocalOnly() {
+            try {
+                localStorage.setItem(GPA_STORAGE_KEY, JSON.stringify(gpaState));
+            } catch (e) {}
+        }
+
+        function saveAllAndSync() {
+            persistLocalOnly();
+            persistGpaLocalOnly();
+            if (gdrive.accessToken) {
+                clearTimeout(gdrive.syncTimer);
+                gdrive.syncTimer = setTimeout(() => pushBothToGoogleDrive(), 800);
+            }
+        }
+
+        const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        function inspectDate(ymd) {
+            const activeHoliday = state.holidays.find(h => h.active !== false && h.date === ymd);
+            if (activeHoliday) return { type: 'holiday', holiday: activeHoliday, slots: [] };
+
+            const cov = state.coverups.find(c => c.date === ymd);
+            if (cov) return { type: 'coverup', dayKey: cov.dayKey, slots: state.weeklySlots[cov.dayKey] || [] };
 
             const r = state.ranges;
             if (r.midStart && r.midEnd && ymd >= r.midStart && ymd <= r.midEnd) {
@@ -656,10 +546,10 @@
             if (!inP1 && !inP2) return { type: 'outside', slots: [] };
 
             const dt = parseYmd(ymd);
-            const dk = DAY_KEYS[dt.getDay()];
-            if (dk === 'Sat' || dk === 'Sun') return { type: 'weekend', dayKey: dk, slots: [] };
+            const dayKey = DAY_KEYS[dt.getDay()];
+            if (dayKey === 'Sat' || dayKey === 'Sun') return { type: 'weekend', dayKey, slots: [] };
 
-            return { type: 'teaching', dayKey: dk, slots: state.weeklySlots[dk] || [] };
+            return { type: 'teaching', dayKey, slots: state.weeklySlots[dayKey] || [] };
         }
 
         function getAllTeachingDates() {
@@ -669,13 +559,11 @@
                 if (!s || !e) return;
                 let curr = parseYmd(s);
                 const end = parseYmd(e);
-                let guard = 0;
-                while (curr <= end && guard < 400) {
+                while (curr <= end) {
                     const ymd = formatYmd(curr);
                     const info = inspectDate(ymd);
                     if (info.type === 'teaching' || info.type === 'coverup') set.add(ymd);
                     curr.setDate(curr.getDate() + 1);
-                    guard++;
                 }
             });
             state.coverups.forEach(c => {
@@ -688,47 +576,46 @@
             const teachingDates = getAllTeachingDates();
             const map = {};
             state.courses.forEach(c => {
-                map[c.code] = { ...c, conducted: 0, hours: 0, present: 0, absent: 0, cancelled: 0 };
+                map[c.code] = { ...c, conducted: 0, hours: 0, present: 0, absent: 0 };
             });
 
             teachingDates.forEach(ymd => {
                 const info = inspectDate(ymd);
-                const dayLogs = state.attendance[ymd] || {};
-                info.slots.forEach(slot => {
-                    if (!map[slot.course]) return;
-                    if (state.mode === 'L' && slot.type !== 'L') return;
-                    const st = dayLogs[slot.id];
-                    if (st === 'cancelled') {
-                        map[slot.course].cancelled++;
-                    } else {
-                        map[slot.course].conducted++;
-                        map[slot.course].hours += Number(slot.hours || 2);
-                        if (st === 'present') map[slot.course].present++;
-                        if (st === 'absent') map[slot.course].absent++;
-                    }
+                const logs = state.attendance[ymd] || {};
+                info.slots.forEach(sl => {
+                    if (!map[sl.course]) return;
+                    if (state.mode === 'L' && sl.type !== 'L') return;
+                    const st = logs[sl.id];
+                    if (st === 'cancelled') return;
+                    map[sl.course].conducted += 1;
+                    map[sl.course].hours += Number(sl.hours) || 2;
+                    if (st === 'present') map[sl.course].present += 1;
+                    else if (st === 'absent') map[sl.course].absent += 1;
                 });
             });
 
             const ratio = (Number(state.threshold) || 80) / 100;
-            return {
-                teachingDates,
-                stats: state.courses.map(c => {
-                    const s = map[c.code];
-                    const minReq = s.conducted > 0 ? Math.ceil(s.conducted * ratio) : 0;
-                    const maxAbs = Math.max(0, s.conducted - minReq);
-                    const remAbs = maxAbs - s.absent;
-                    const projPct = s.conducted > 0 ? ((s.conducted - s.absent) / s.conducted) * 100 : 100;
-                    return { ...s, minReq, maxAbs, remAbs, projPct };
-                })
-            };
+            const stats = state.courses.map(c => {
+                const s = map[c.code];
+                const minReq = s.conducted > 0 ? Math.ceil(s.conducted * ratio) : 0;
+                const maxAbs = Math.max(0, s.conducted - minReq);
+                const remAbs = maxAbs - s.absent;
+                const projPct = s.conducted > 0 ? ((s.conducted - s.absent) / s.conducted) * 100 : 100;
+                return { ...s, minReq, maxAbs, remAbs, projPct };
+            });
+            return { teachingDates, stats };
         }
 
         // =========================================================================
-        // 4. GOOGLE DRIVE REAL-TIME SYNC (PERSISTENT SESSION + DUAL JSON)
+        // 4. GOOGLE DRIVE REAL-TIME SYNC (DIRECT GOOGLE ACCOUNT LOGIN + DUAL JSON)
         // =========================================================================
+        // Replace the string below with your Google Cloud OAuth 2.0 Web Client ID
+        // so every visitor gets instant 1-click Google Account sign-in with zero copy-paste:
+        const DEFAULT_GOOGLE_CLIENT_ID = '931553723728-j92gn25bviancb02efu633kgd3phn4vs.apps.googleusercontent.com';
         const GDRIVE_SESSION_KEY = 'unisuite_gdrive_session_v1';
 
         const gdrive = {
+            clientId: DEFAULT_GOOGLE_CLIENT_ID,
             accessToken: '',
             attendFileId: '',
             gpaFileId: '',
@@ -736,8 +623,40 @@
             userName: '',
             userPhoto: '',
             syncTimer: null,
-            isSyncing: false
+            isSyncing: false,
+            pendingAction: 'push'
         };
+
+        function signInWithGoogleAccount(action = 'push') {
+            gdrive.pendingAction = action;
+            const activeClientId = (gdrive.clientId || '').trim();
+            if (!activeClientId || activeClientId.startsWith('YOUR_GOOGLE_CLIENT_ID')) {
+                showToast('Set your Google Web Client ID in DEFAULT_GOOGLE_CLIENT_ID in the HTML file to enable 1-click Google Sign-In.');
+                return;
+            }
+
+            if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                showToast('Google Sign-In is loading. Please click again in a moment.');
+                return;
+            }
+            try {
+                const tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: activeClientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                    prompt: 'select_account',
+                    callback: (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            connectWithAccessToken(tokenResponse.access_token, gdrive.pendingAction);
+                        } else if (tokenResponse && tokenResponse.error) {
+                            showToast('Google Login cancelled.');
+                        }
+                    }
+                });
+                tokenClient.requestAccessToken();
+            } catch (err) {
+                showToast('Google Login error: ' + err.message);
+            }
+        }
 
         function saveGdriveSession() {
             try {
@@ -1932,30 +1851,12 @@
                 });
                 saveAllAndSync();
                 renderGpaAll();
-                showToast(`Imported ${added} subject(s) into ${targetSem.name}!`);
+                showToast(added > 0 ? `Imported ${added} subject(s) into ${targetSem.name}!` : 'All UniAttend subjects are already in this semester.');
             });
 
-            // Google Drive Modal Controls
-            const driveModal = document.getElementById('driveModal');
+            // Google Account Login & Drive Sync Controls
             document.getElementById('openDriveModalBtn').addEventListener('click', () => {
-                driveModal.classList.remove('hidden');
-                driveModal.classList.add('flex');
-            });
-            document.getElementById('closeDriveModalBtn').addEventListener('click', () => {
-                driveModal.classList.add('hidden');
-                driveModal.classList.remove('flex');
-            });
-            document.getElementById('connectAndPushBtn').addEventListener('click', () => {
-                const token = document.getElementById('driveAccessTokenInput').value;
-                connectWithAccessToken(token, 'push');
-                driveModal.classList.add('hidden');
-                driveModal.classList.remove('flex');
-            });
-            document.getElementById('connectAndPullBtn').addEventListener('click', () => {
-                const token = document.getElementById('driveAccessTokenInput').value;
-                connectWithAccessToken(token, 'pull');
-                driveModal.classList.add('hidden');
-                driveModal.classList.remove('flex');
+                signInWithGoogleAccount('push');
             });
             document.getElementById('manualPullDriveBtn').addEventListener('click', () => pullBothFromGoogleDrive(false));
             document.getElementById('signOutDriveBtn').addEventListener('click', disconnectGoogleDrive);
