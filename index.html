@@ -45,19 +45,19 @@
 
     <!-- Top Navigation Header -->
     <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 glass-card border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <!-- Brand & App Switcher -->
-            <div class="flex items-center gap-3.5 flex-wrap">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <div class="flex items-center gap-2.5 sm:gap-3.5 flex-wrap">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">UniSuite</span>
+                            <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">UniSuite</span>
                             <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100/90 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">100% Private</span>
                         </div>
                         <p id="localSaveStatus" class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
@@ -69,57 +69,57 @@
 
                 <!-- Tool Switcher -->
                 <div class="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
-                    <button id="switchAttendBtn" class="app-pill-active px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <button id="switchAttendBtn" class="app-pill-active px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-calendar-check text-sm"></i> UniAttend
                     </button>
-                    <button id="switchGpaBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-all">
+                    <button id="switchGpaBtn" class="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-chart-line-up text-sm"></i> GPA Tracker
                     </button>
                 </div>
             </div>
 
             <!-- Right Controls: Google Drive Profile / Sign In, Theme, Reset -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <!-- Signed Out State -->
-                <button id="openDriveModalBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">
+                <button id="openDriveModalBtn" class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98]">
                     <i class="ph-bold ph-google-logo text-sm"></i>
                     <span>Sign in with Google</span>
                 </button>
 
                 <!-- Signed In Profile Pill -->
-                <div id="driveProfilePill" class="hidden items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                <div id="driveProfilePill" class="hidden items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
                     <img id="driveUserAvatar" src="" alt="Profile" class="w-7 h-7 rounded-full object-cover border border-emerald-300 hidden">
                     <div id="driveUserFallbackAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xs font-bold">G</div>
                     <div class="leading-tight">
-                        <div id="driveUserName" class="text-xs font-bold text-slate-800 dark:text-slate-100">Connected</div>
+                        <div id="driveUserName" class="text-xs font-bold text-slate-800 dark:text-slate-100 max-w-[110px] truncate">Connected</div>
                         <div id="driveSyncStatusText" class="text-[10px] font-medium text-emerald-700 dark:text-emerald-300">Auto-syncing 2 JSONs</div>
                     </div>
-                    <button id="manualPullDriveBtn" title="Load latest from Google Drive" class="p-1.5 rounded-lg hover:bg-emerald-200/70 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 transition">
+                    <button id="manualPullDriveBtn" title="Load latest from Google Drive" class="p-1.5 rounded-lg hover:bg-emerald-200/70 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 transition active:scale-95">
                         <i class="ph-bold ph-cloud-arrow-down text-sm"></i>
                     </button>
-                    <button id="signOutDriveBtn" title="Sign out of Google Drive" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 transition">
+                    <button id="signOutDriveBtn" title="Sign out of Google Drive" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 transition active:scale-95">
                         <i class="ph-bold ph-sign-out text-sm"></i>
                     </button>
                 </div>
 
                 <!-- Theme Toggle -->
-                <button id="themeToggleBtn" title="Toggle Light / Dark Theme" class="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition">
+                <button id="themeToggleBtn" title="Toggle Light / Dark Theme" class="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition active:scale-95">
                     <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
                 </button>
 
                 <!-- Full Backup Export & Import -->
-                <button id="exportAllBackupBtn" title="Export Complete Workspace Backup (.json)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                <button id="exportAllBackupBtn" title="Export Complete Workspace Backup (.json)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
                     <i class="ph-bold ph-download-simple"></i>
                     <span class="hidden md:inline">Export All</span>
                 </button>
-                <label title="Import JSON file(s) — supports full backup, uniattend_sync.json & unigpa_sync.json" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
+                <label title="Import JSON file(s) — supports full backup, uniattend_sync.json & unigpa_sync.json" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition active:scale-95">
                     <i class="ph-bold ph-upload-simple"></i>
                     <span class="hidden md:inline">Import JSON</span>
                     <input id="importAllBackupInput" type="file" accept=".json" multiple class="hidden">
                 </label>
 
                 <!-- Danger Reset Button -->
-                <button id="openResetModalBtn" title="Reset All Data" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold flex items-center gap-1.5 transition">
+                <button id="openResetModalBtn" title="Reset All Data" class="px-2.5 sm:px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
                     <i class="ph-bold ph-trash"></i>
                     <span class="hidden sm:inline">Reset</span>
                 </button>
@@ -153,14 +153,14 @@
     <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg"></div>
 
     <!-- MAIN WORKSPACE CONTAINER -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6 flex-1">
 
         <!-- ================================================================= -->
         <!-- TOOL 1: UNIATTEND TRACKER                                         -->
         <!-- ================================================================= -->
         <section id="attendAppView" class="space-y-6">
             <!-- Empty Starter Banner -->
-            <div id="emptyStarterBanner" class="hidden p-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20 flex flex-wrap items-center justify-between gap-4">
+            <div id="emptyStarterBanner" class="hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20 flex flex-wrap items-center justify-between gap-4">
                 <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">
                         <i class="ph-bold ph-sparkle"></i> Quick Start
@@ -176,26 +176,26 @@
             <!-- Sub-navigation & Mode Bar -->
             <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 dark:bg-slate-900/90 glass-card p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <button data-tab="dashboard" class="attend-tab tab-active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <button data-tab="dashboard" class="attend-tab tab-active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-squares-four text-sm"></i> Dashboard & Calendar
                     </button>
-                    <button data-tab="holidays" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all">
+                    <button data-tab="holidays" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-calendar-x text-sm"></i> Holidays & Dates
                     </button>
-                    <button data-tab="timetable" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all">
+                    <button data-tab="timetable" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-books text-sm"></i> Timetable & Subjects
                     </button>
                 </div>
 
-                <div class="flex items-center gap-3 flex-wrap">
-                    <div class="flex items-center gap-1.5 text-xs bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-200/70 dark:border-slate-700">
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                    <div class="flex items-center gap-1.5 text-xs bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700">
                         <span class="font-bold text-slate-500">Count:</span>
                         <select id="modeSelect" class="bg-transparent font-bold text-xs focus:outline-none">
                             <option value="L" class="dark:bg-slate-900">Lectures Only (L)</option>
                             <option value="LT" class="dark:bg-slate-900">Lectures + Tutorials (L+T)</option>
                         </select>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-200/70 dark:border-slate-700">
+                    <div class="flex items-center gap-1.5 text-xs bg-slate-100/80 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700">
                         <span class="font-bold text-slate-500">Target %:</span>
                         <input id="thresholdInput" type="number" min="50" max="100" value="80" class="w-12 bg-transparent font-extrabold text-indigo-600 dark:text-indigo-400 text-xs text-center focus:outline-none">
                     </div>
@@ -205,14 +205,19 @@
             <!-- TAB 1: DASHBOARD & INTERACTIVE CALENDAR -->
             <div id="tab-dashboard" class="attend-tab-panel space-y-6">
                 <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="px-4 sm:px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="font-extrabold text-sm sm:text-base">Subject Absentee Allowance & Live Attendance</h2>
                             <p class="text-[11px] text-slate-500 dark:text-slate-400">1 consecutive session block on a day (2h or 4h) = 1 attendance unit</p>
                         </div>
                         <span id="totalConductedBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0 Total Units</span>
                     </div>
-                    <div class="overflow-x-auto">
+
+                    <!-- Clear Attendance Progress Bars & Cards -->
+                    <div id="attendanceProgressCards" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30"></div>
+
+                    <!-- Desktop Summary Table -->
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-slate-50/90 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
@@ -233,14 +238,18 @@
 
                 <!-- Calendar & Day Logger Split -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-7 bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <button id="prevMonthBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">◀ Prev</button>
-                            <h3 id="calendarMonthLabel" class="font-extrabold text-sm sm:text-base">November 2026</h3>
-                            <button id="nextMonthBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">Next ▶</button>
+                    <div class="lg:col-span-7 bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button id="prevMonthBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition active:scale-95">◀ Prev</button>
+                            <div class="flex items-center gap-2">
+                                <h3 id="calendarMonthLabel" class="font-extrabold text-sm sm:text-base">November 2026</h3>
+                                <button id="jumpTodayBtn" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800 text-[11px] font-extrabold transition active:scale-95">Today</button>
+                            </div>
+                            <button id="nextMonthBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition active:scale-95">Next ▶</button>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-300 inline-block"></span> Today</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-200 dark:bg-indigo-800 inline-block"></span> Teaching</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-200 dark:bg-rose-800 inline-block"></span> Holiday</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-200 dark:bg-amber-800 inline-block"></span> Mid-Exam</span>
@@ -248,17 +257,20 @@
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-200 dark:bg-emerald-800 inline-block"></span> Logged</span>
                         </div>
 
-                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400">
+                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-bold text-slate-400">
                             <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="text-rose-400">Sat</div><div class="text-rose-400">Sun</div>
                         </div>
-                        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
                     </div>
 
-                    <div class="lg:col-span-5 bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                    <div id="dayInspectorPanel" class="lg:col-span-5 bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
                         <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                             <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Selected Date</span>
-                                <h3 id="selectedDateHeading" class="font-extrabold text-base">Monday, 16 Nov 2026</h3>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Selected Date</span>
+                                    <span id="selectedTodayTag" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700">TODAY</span>
+                                </div>
+                                <h3 id="selectedDateHeading" class="font-extrabold text-base mt-0.5">Monday, 16 Nov 2026</h3>
                             </div>
                             <span id="selectedDateBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Teaching Day</span>
                         </div>
@@ -469,12 +481,17 @@
             'D+': 1.3, 'D': 1.0, 'E': 0.0, 'NG': null
         };
 
+        function getTodayYMD() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
         function createEmptyAttendState() {
             return {
                 app: 'UniAttend',
                 mode: 'L',
                 threshold: 80,
-                selectedDate: '2026-11-16',
+                selectedDate: getTodayYMD(),
                 courses: [],
                 weeklySlots: { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [] },
                 ranges: {
@@ -502,7 +519,8 @@
 
         let attendState = createEmptyAttendState();
         let gpaState = createEmptyGpaState();
-        let activeCalMonth = { year: 2026, month: 10 }; // 0-indexed: 10 = Nov 2026
+        const _nowInit = new Date();
+        let activeCalMonth = { year: _nowInit.getFullYear(), month: _nowInit.getMonth() };
 
         function showToast(msg) {
             const box = document.getElementById('toastBox');
@@ -630,7 +648,6 @@
             } catch (e) {}
         }
 
-        // Searches Drive for existing JSON file first so new devices load old data!
         async function findOrCreateDriveJsonFile(fileName, cachedFileId, defaultPayload) {
             if (!gdrive.accessToken) return null;
 
@@ -661,7 +678,6 @@
                 return { id: searchData.files[0].id, existed: true };
             }
 
-            // Only create a new file if none exists on Drive
             const boundary = '-------314159265358979323846';
             const metadata = { name: fileName, mimeType: 'application/json' };
             const multipartBody =
@@ -716,7 +732,6 @@
             return noCourses && noAttendance && noGpaModules;
         }
 
-        // Pulls existing data from Google Drive when signing in on a new device!
         async function pullLatestFromDrive(forceOverwrite = false) {
             if (!gdrive.accessToken) return;
             try {
@@ -738,7 +753,7 @@
                                          (cloudAttend.attendance && Object.keys(cloudAttend.attendance).length > 0);
                     const cloudIsNewer = (cloudAttend.updatedAt || 0) > (attendState.updatedAt || 0);
 
-                    if (cloudAttend && (forceOverwrite || isLocalWorkspaceEmpty() || cloudIsNewer || cloudHasData && attendState.courses.length === 0)) {
+                    if (cloudAttend && (forceOverwrite || isLocalWorkspaceEmpty() || cloudIsNewer || (cloudHasData && attendState.courses.length === 0))) {
                         attendState = Object.assign(createEmptyAttendState(), cloudAttend);
                         restoredSomething = true;
                     }
@@ -761,7 +776,6 @@
                     showToast('✔ Restored your data from Google Drive!');
                 }
 
-                // Now push merged state back so both files stay up-to-date
                 await syncBothJsonsToDrive();
             } catch (err) {
                 console.error(err);
@@ -822,7 +836,6 @@
                 callback: async (tokenResponse) => {
                     if (tokenResponse && tokenResponse.access_token) {
                         gdrive.accessToken = tokenResponse.access_token;
-                        // Clear cached file IDs on fresh login so we always search Drive for existing files first
                         gdrive.attendFileId = '';
                         gdrive.gpaFileId = '';
                         saveGdriveSession();
@@ -923,10 +936,13 @@
 
             let totalUnits = 0;
             const tbody = document.getElementById('statsTableBody');
+            const progressCards = document.getElementById('attendanceProgressCards');
             tbody.innerHTML = '';
+            progressCards.innerHTML = '';
 
             if (attendState.courses.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No subjects added yet. Click <strong>Timetable & Subjects</strong> or <strong>Sign in with Google</strong> to load your saved data.</td></tr>`;
+                progressCards.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">No subjects added yet. Add subjects in <strong>Timetable &amp; Subjects</strong> or sign in with Google to view live progress bars.</div>`;
             }
 
             attendState.courses.forEach(c => {
@@ -935,8 +951,60 @@
                 const minNeeded = s.conducted > 0 ? Math.ceil(s.conducted * ratio) : 0;
                 const maxAbsent = Math.max(0, s.conducted - minNeeded);
                 const safeLeft = maxAbsent - s.absent;
-                const projPct = s.conducted > 0 ? (((s.conducted - s.absent) / s.conducted) * 100).toFixed(1) : '100.0';
-                const isDanger = Number(projPct) < threshold;
+                const projNum = s.conducted > 0 ? ((s.conducted - s.absent) / s.conducted) * 100 : 100;
+                const projPct = projNum.toFixed(1);
+                const isDanger = projNum < threshold;
+                const isWarning = !isDanger && safeLeft <= 1 && s.conducted > 0;
+
+                const barColor = isDanger ? 'bg-rose-500' : (isWarning ? 'bg-amber-500' : 'bg-emerald-500');
+                const statusBadge = isDanger
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Below ${threshold}%</span>`
+                    : (isWarning
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${safeLeft} Safe Left</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">${safeLeft} Safe Left</span>`);
+
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color || '#6366f1'}"></span>
+                                <span class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${c.code}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${c.name}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-base sm:text-lg font-extrabold ${isDanger ? 'text-rose-600' : 'text-emerald-600'}">${projPct}%</div>
+                            ${statusBadge}
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width: ${Math.max(0, Math.min(100, projNum))}%"></div>
+                        <div title="${threshold}% Required Threshold" class="absolute top-0 bottom-0 w-0.5 bg-slate-900/70 dark:bg-white/80" style="left: ${Math.min(100, threshold)}%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 pt-0.5 text-center text-[11px]">
+                        <div class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70">
+                            <div class="text-[9px] text-slate-400 uppercase font-bold">Total</div>
+                            <div class="font-extrabold">${s.conducted}</div>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40">
+                            <div class="text-[9px] text-emerald-600 dark:text-emerald-400 uppercase font-bold">Present</div>
+                            <div class="font-extrabold text-emerald-700 dark:text-emerald-300">${s.present}</div>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/40">
+                            <div class="text-[9px] text-rose-600 dark:text-rose-400 uppercase font-bold">Absent</div>
+                            <div class="font-extrabold text-rose-700 dark:text-rose-300">${s.absent}/${maxAbsent}</div>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40">
+                            <div class="text-[9px] text-indigo-600 dark:text-indigo-400 uppercase font-bold">Min Req</div>
+                            <div class="font-extrabold text-indigo-700 dark:text-indigo-300">${minNeeded}</div>
+                        </div>
+                    </div>
+                `;
+                progressCards.appendChild(card);
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition';
@@ -978,14 +1046,17 @@
             grid.innerHTML = '';
 
             for (let i = 0; i < startOffset; i++) {
-                grid.innerHTML += `<div class="h-14 rounded-xl bg-slate-50/50 dark:bg-slate-800/20"></div>`;
+                grid.innerHTML += `<div class="h-12 sm:h-14 rounded-xl bg-slate-50/50 dark:bg-slate-800/20"></div>`;
             }
 
             const mode = attendState.mode || 'L';
+            const todayYmd = getTodayYMD();
+
             for (let d = 1; d <= daysInMonth; d++) {
                 const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const info = inspectDate(ymd);
                 const isSelected = attendState.selectedDate === ymd;
+                const isToday = ymd === todayYmd;
 
                 let bg = 'bg-slate-100/70 dark:bg-slate-800/50 text-slate-500';
                 let label = '';
@@ -1014,24 +1085,39 @@
                     }
                 }
 
+                const ringClass = isSelected
+                    ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 font-extrabold shadow-xs'
+                    : (isToday ? 'ring-2 ring-amber-500 dark:ring-amber-400 font-extrabold' : 'hover:opacity-85');
+
                 const btn = document.createElement('button');
-                btn.className = `h-14 rounded-xl p-1.5 flex flex-col items-center justify-center transition ${bg} ${isSelected ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 font-extrabold' : 'hover:opacity-85'}`;
-                btn.innerHTML = `<span class="text-xs font-bold">${d}</span><span class="text-[9px] truncate max-w-full">${label}</span>`;
+                btn.className = `relative h-12 sm:h-14 rounded-xl p-1 flex flex-col items-center justify-center transition active:scale-95 ${bg} ${ringClass}`;
+                btn.innerHTML = `
+                    ${isToday ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
+                    <span class="text-xs font-bold leading-none">${d}</span>
+                    <span class="text-[9px] truncate max-w-full mt-0.5">${isToday && !label ? 'Today' : label}</span>
+                `;
                 btn.onclick = () => {
                     attendState.selectedDate = ymd;
                     saveAllLocal(false);
                     renderCalendar();
                     renderDayInspector();
+                    if (window.innerWidth < 1024) {
+                        document.getElementById('dayInspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                 };
                 grid.appendChild(btn);
             }
         }
 
         function renderDayInspector() {
-            const ymd = attendState.selectedDate || '2026-11-16';
+            const ymd = attendState.selectedDate || getTodayYMD();
             const [y, m, d] = ymd.split('-').map(Number);
             const dt = new Date(y, m - 1, d);
             document.getElementById('selectedDateHeading').textContent = dt.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+            const todayTag = document.getElementById('selectedTodayTag');
+            if (ymd === getTodayYMD()) todayTag.classList.remove('hidden');
+            else todayTag.classList.add('hidden');
 
             const info = inspectDate(ymd);
             const badge = document.getElementById('selectedDateBadge');
@@ -1061,8 +1147,8 @@
             const bulk = document.createElement('div');
             bulk.className = 'grid grid-cols-2 gap-2';
             bulk.innerHTML = `
-                <button id="markAllPresentBtn" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✔ Full Day Present</button>
-                <button id="markAllAbsentBtn" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">✖ Full Day Absent</button>
+                <button id="markAllPresentBtn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition">✔ Full Day Present</button>
+                <button id="markAllAbsentBtn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold active:scale-95 transition">✖ Full Day Absent</button>
             `;
             body.appendChild(bulk);
 
@@ -1090,9 +1176,9 @@
                         <span class="text-[11px] text-slate-500">${slot.room || 'TBA'}</span>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-                        <button data-st="present" class="st-btn py-1.5 rounded-lg ${curr === 'present' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Present</button>
-                        <button data-st="absent" class="st-btn py-1.5 rounded-lg ${curr === 'absent' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Absent</button>
-                        <button data-st="cancelled" class="st-btn py-1.5 rounded-lg ${curr === 'cancelled' ? 'bg-slate-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">No Class</button>
+                        <button data-st="present" class="st-btn py-2.5 rounded-xl active:scale-95 transition ${curr === 'present' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Present</button>
+                        <button data-st="absent" class="st-btn py-2.5 rounded-xl active:scale-95 transition ${curr === 'absent' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">Absent</button>
+                        <button data-st="cancelled" class="st-btn py-2.5 rounded-xl active:scale-95 transition ${curr === 'cancelled' ? 'bg-slate-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">No Class</button>
                     </div>
                 `;
                 card.querySelectorAll('.st-btn').forEach(b => {
@@ -1110,7 +1196,6 @@
         }
 
         function renderHolidaysAndTimetable() {
-            // Ranges
             const r = attendState.ranges;
             document.getElementById('rangeP1Start').value = r.p1Start || '';
             document.getElementById('rangeP1End').value = r.p1End || '';
@@ -1119,7 +1204,6 @@
             document.getElementById('rangeP2Start').value = r.p2Start || '';
             document.getElementById('rangeP2End').value = r.p2End || '';
 
-            // Holidays list
             const hList = document.getElementById('holidaysList');
             hList.innerHTML = '';
             (attendState.holidays || []).sort((a, b) => a.date.localeCompare(b.date)).forEach(h => {
@@ -1146,7 +1230,6 @@
                 hList.appendChild(row);
             });
 
-            // Coverups
             const cList = document.getElementById('coverupsList');
             cList.innerHTML = '';
             (attendState.coverups || []).forEach((c, idx) => {
@@ -1161,7 +1244,6 @@
                 cList.appendChild(div);
             });
 
-            // Subjects & Timetable dropdown
             const sList = document.getElementById('subjectsList');
             const slotCourseSel = document.getElementById('slotCourseSelect');
             sList.innerHTML = '';
@@ -1187,7 +1269,6 @@
                 sList.appendChild(row);
             });
 
-            // Weekly slots list
             const ttList = document.getElementById('timetableList');
             ttList.innerHTML = '';
             ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(day => {
@@ -1342,7 +1423,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // Theme Toggle
         function applyTheme(t) {
             const html = document.documentElement;
             const icon = document.getElementById('themeIcon');
@@ -1360,7 +1440,6 @@
             applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
         };
 
-        // Tool Switcher
         document.getElementById('switchAttendBtn').onclick = () => {
             document.getElementById('attendAppView').classList.remove('hidden');
             document.getElementById('gpaAppView').classList.add('hidden');
@@ -1374,7 +1453,6 @@
             document.getElementById('switchAttendBtn').classList.remove('app-pill-active');
         };
 
-        // UniAttend Sub-Tabs
         document.querySelectorAll('.attend-tab').forEach(btn => {
             btn.onclick = () => {
                 document.querySelectorAll('.attend-tab').forEach(b => b.classList.remove('tab-active'));
@@ -1387,7 +1465,6 @@
             document.querySelector('[data-tab="timetable"]').click();
         };
 
-        // Mode & Threshold
         document.getElementById('modeSelect').onchange = e => {
             attendState.mode = e.target.value;
             saveAllLocal(true);
@@ -1399,7 +1476,6 @@
             renderAttendDashboard();
         };
 
-        // Calendar Nav
         document.getElementById('prevMonthBtn').onclick = () => {
             activeCalMonth.month--;
             if (activeCalMonth.month < 0) { activeCalMonth.month = 11; activeCalMonth.year--; }
@@ -1410,8 +1486,16 @@
             if (activeCalMonth.month > 11) { activeCalMonth.month = 0; activeCalMonth.year++; }
             renderCalendar();
         };
+        document.getElementById('jumpTodayBtn').onclick = () => {
+            const now = new Date();
+            const todayYmd = getTodayYMD();
+            activeCalMonth = { year: now.getFullYear(), month: now.getMonth() };
+            attendState.selectedDate = todayYmd;
+            saveAllLocal(false);
+            renderCalendar();
+            renderDayInspector();
+        };
 
-        // Holidays, Ranges & Coverups
         document.getElementById('addHolidayBtn').onclick = () => {
             const d = document.getElementById('newHolidayDate').value;
             const t = document.getElementById('newHolidayTitle').value.trim();
@@ -1443,7 +1527,6 @@
             renderAll();
         };
 
-        // Subjects & Timetable
         document.getElementById('addSubjBtn').onclick = () => {
             const code = document.getElementById('newSubjCode').value.trim().toUpperCase();
             const name = document.getElementById('newSubjName').value.trim();
@@ -1468,7 +1551,6 @@
             renderAll();
         };
 
-        // Section-Specific Export / Import (Holidays & Timetable)
         document.getElementById('exportHolidaysBtn').onclick = () => {
             downloadJsonFile('unisuite_holidays.json', { ranges: attendState.ranges, holidays: attendState.holidays, coverups: attendState.coverups });
         };
@@ -1498,7 +1580,6 @@
             showToast('Timetable & subjects imported!');
         };
 
-        // GPA Actions
         document.getElementById('targetGpaInput').onchange = e => {
             gpaState.targetGpa = Number(e.target.value) || 3.70;
             saveAllLocal(true);
@@ -1531,7 +1612,6 @@
             downloadJsonFile('unigpa_sync.json', gpaState);
         };
 
-        // Full Workspace Export & Multi-File JSON Import
         document.getElementById('exportAllBackupBtn').onclick = () => {
             downloadJsonFile('unisuite_full_backup.json', {
                 app: 'UniSuite',
@@ -1564,7 +1644,6 @@
             e.target.value = '';
         };
 
-        // Reset Modal
         document.getElementById('openResetModalBtn').onclick = () => {
             document.getElementById('resetModal').classList.remove('hidden');
             document.getElementById('resetModal').classList.add('flex');
@@ -1582,7 +1661,6 @@
             showToast('Workspace reset to empty.');
         };
 
-        // Google Drive Sign-In, Pull & Sign-Out Buttons
         document.getElementById('openDriveModalBtn').onclick = startGoogleSignIn;
         document.getElementById('manualPullDriveBtn').onclick = () => pullLatestFromDrive(true);
         document.getElementById('signOutDriveBtn').onclick = () => {
