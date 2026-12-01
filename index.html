@@ -185,6 +185,10 @@
                     <button data-tab="timetable" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all active:scale-95">
                         <i class="ph-bold ph-books text-sm"></i> Timetable & Subjects
                     </button>
+                    <button data-tab="archives" class="attend-tab px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all active:scale-95">
+                        <i class="ph-bold ph-archive text-sm"></i> Archives
+                        <span id="archiveCountBadge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-[10px] font-extrabold">0</span>
+                    </button>
                 </div>
 
                 <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
@@ -199,6 +203,10 @@
                         <span class="font-bold text-slate-500">Target %:</span>
                         <input id="thresholdInput" type="number" min="50" max="100" value="80" class="w-12 bg-transparent font-extrabold text-indigo-600 dark:text-indigo-400 text-xs text-center focus:outline-none">
                     </div>
+                    <button id="openArchiveModalBtn" title="Close & Archive Current Semester Period" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+                        <i class="ph-bold ph-archive-box"></i>
+                        <span>Close &amp; Archive Period</span>
+                    </button>
                 </div>
             </div>
 
@@ -386,7 +394,54 @@
                     </div>
                 </div>
             </div>
+
+            <!-- TAB 4: ARCHIVED SEMESTERS -->
+            <div id="tab-archives" class="attend-tab-panel hidden space-y-6">
+                <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div>
+                            <h3 class="font-extrabold text-base">Archived Semester Periods</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Closed attendance periods with final subject attendance rates and restore/export options</p>
+                        </div>
+                        <button id="openArchiveModalBtnSecondary" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
+                            <i class="ph-bold ph-archive-box"></i> Archive Current Period
+                        </button>
+                    </div>
+                    <div id="archivesListContainer" class="space-y-4"></div>
+                </div>
+            </div>
         </section>
+
+        <!-- CLOSE & ARCHIVE SEMESTER PERIOD MODAL -->
+        <div id="archivePeriodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-amber-300 dark:border-amber-800 shadow-2xl p-6 space-y-4">
+                <div class="flex items-center gap-3 text-amber-600 dark:text-amber-400">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-archive-box text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Close &amp; Archive Current Period?</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Save final attendance summary before starting a new semester</p>
+                    </div>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold text-slate-600 dark:text-slate-300 block mb-1">Archive Label / Semester Name</label>
+                        <input id="archiveLabelInput" type="text" placeholder="e.g. Year 1 — Semester I (2026/2027)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                    </div>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 cursor-pointer">
+                        <input id="clearAfterArchiveChk" type="checkbox" checked class="mt-0.5 rounded text-indigo-600">
+                        <span class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <strong>Start fresh period after archiving:</strong> Clear current subjects, timetable, holidays, and attendance marks so you can set up the next semester cleanly.
+                        </span>
+                    </label>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="cancelArchiveBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+                    <button id="confirmArchiveBtn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Archive Period</button>
+                </div>
+            </div>
+        </div>
 
         <!-- ================================================================= -->
         <!-- TOOL 2: GPA TRACKER                                               -->
@@ -486,6 +541,19 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
+        // Extract credits from the 2nd digit in a course code (e.g. FIN2370 -> 3, BCC2270 -> 2)
+        function extractCreditsFromCode(code, fallback = 3) {
+            if (!code) return fallback;
+            const digits = String(code).match(/\d/g);
+            if (digits && digits.length >= 2) {
+                const secondDigit = parseInt(digits[1], 10);
+                if (!Number.isNaN(secondDigit) && secondDigit >= 0) {
+                    return secondDigit;
+                }
+            }
+            return fallback;
+        }
+
         function createEmptyAttendState() {
             return {
                 app: 'UniAttend',
@@ -502,6 +570,7 @@
                 holidays: [],
                 coverups: [],
                 attendance: {},
+                archives: [],
                 updatedAt: 0
             };
         }
@@ -1255,9 +1324,10 @@
                 opt.textContent = c.code;
                 slotCourseSel.appendChild(opt);
 
+                const autoCredits = extractCreditsFromCode(c.code, 3);
                 const row = document.createElement('div');
                 row.className = 'py-2.5 flex items-center justify-between text-xs';
-                row.innerHTML = `<div><strong>${c.code}</strong> — ${c.name}</div><button class="text-rose-500 font-bold">Delete</button>`;
+                row.innerHTML = `<div class="flex items-center gap-2"><strong>${c.code}</strong> <span>— ${c.name}</span> <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">${autoCredits} Cr</span></div><button class="text-rose-500 font-bold">Delete</button>`;
                 row.querySelector('button').onclick = () => {
                     attendState.courses = attendState.courses.filter(x => x.code !== c.code);
                     Object.keys(attendState.weeklySlots).forEach(d => {
@@ -1370,7 +1440,15 @@
                         <select class="m-grade col-span-2 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-extrabold">${gradeOpts}</select>
                         <button class="m-del col-span-1 text-rose-500 font-bold text-center">✕</button>
                     `;
-                    row.querySelector('.m-code').onchange = e => { m.code = e.target.value.toUpperCase(); saveAllLocal(true); };
+                    row.querySelector('.m-code').onchange = e => {
+                        m.code = e.target.value.toUpperCase();
+                        const parsedCr = extractCreditsFromCode(m.code, null);
+                        if (parsedCr !== null) {
+                            m.credits = parsedCr;
+                        }
+                        saveAllLocal(true);
+                        renderGpaTracker();
+                    };
                     row.querySelector('.m-name').onchange = e => { m.name = e.target.value; saveAllLocal(true); };
                     row.querySelector('.m-cred').onchange = e => { m.credits = Number(e.target.value) || 0; saveAllLocal(true); renderGpaTracker(); };
                     row.querySelector('.m-grade').onchange = e => { m.grade = e.target.value; saveAllLocal(true); renderGpaTracker(); };
@@ -1404,9 +1482,144 @@
                 : (diff >= 0 ? `✔ +${diff.toFixed(2)} above your goal` : `${Math.abs(diff).toFixed(2)} below your goal`);
         }
 
+        function computeCurrentAttendanceSnapshot() {
+            const teachingDates = getAllTeachingDates();
+            const mode = attendState.mode || 'L';
+            const threshold = Number(attendState.threshold) || 80;
+            const ratio = threshold / 100;
+
+            const map = {};
+            (attendState.courses || []).forEach(c => {
+                map[c.code] = {
+                    code: c.code,
+                    name: c.name,
+                    credits: extractCreditsFromCode(c.code, 3),
+                    color: c.color || '#6366f1',
+                    conducted: 0,
+                    present: 0,
+                    absent: 0
+                };
+            });
+
+            teachingDates.forEach(ymd => {
+                const info = inspectDate(ymd);
+                const logs = attendState.attendance[ymd] || {};
+                info.slots.forEach(slot => {
+                    if (!map[slot.course]) return;
+                    if (mode === 'L' && slot.type !== 'L') return;
+                    const st = logs[slot.id];
+                    if (st === 'cancelled') return;
+                    map[slot.course].conducted += 1;
+                    if (st === 'present') map[slot.course].present += 1;
+                    if (st === 'absent') map[slot.course].absent += 1;
+                });
+            });
+
+            return (attendState.courses || []).map(c => {
+                const s = map[c.code];
+                const minNeeded = s.conducted > 0 ? Math.ceil(s.conducted * ratio) : 0;
+                const maxAbsent = Math.max(0, s.conducted - minNeeded);
+                const pct = s.conducted > 0 ? Number((((s.conducted - s.absent) / s.conducted) * 100).toFixed(1)) : 100;
+                return { ...s, minNeeded, maxAbsent, pct };
+            });
+        }
+
+        function renderArchives() {
+            const archives = attendState.archives || [];
+            const badge = document.getElementById('archiveCountBadge');
+            if (archives.length > 0) {
+                badge.textContent = archives.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const container = document.getElementById('archivesListContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (archives.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                            <i class="ph-bold ph-archive text-2xl"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No archived semester periods yet</p>
+                        <p class="text-[11px] text-slate-400 max-w-md mx-auto">When your semester ends, click <strong>Close &amp; Archive Period</strong> to lock in your final attendance record and optionally start fresh.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            archives.slice().reverse().forEach((arc) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5';
+
+                const subjChips = (arc.summary || []).map(s => {
+                    const ok = s.pct >= (arc.threshold || 80);
+                    return `
+                        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                                <div class="font-extrabold truncate">${s.code} <span class="text-[10px] font-semibold text-slate-400">(${s.credits} Cr)</span></div>
+                                <div class="text-[11px] text-slate-500 truncate">${s.name}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-extrabold ${ok ? 'text-emerald-600' : 'text-rose-600'}">${s.pct.toFixed(1)}%</div>
+                                <div class="text-[10px] text-slate-400">${s.present}P / ${s.absent}A / ${s.conducted}T</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">CLOSED</span>
+                                <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">${arc.label}</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Archived on ${new Date(arc.archivedAt).toLocaleDateString()} • Period: ${arc.ranges?.p1Start || ''} to ${arc.ranges?.p2End || ''} • Target: ${arc.threshold}%</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button class="arc-restore-btn px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Reopen / Restore</button>
+                            <button class="arc-export-btn px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">Export JSON</button>
+                            <button class="arc-del-btn px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950 text-rose-600 text-xs font-bold">Delete</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        ${subjChips || '<p class="text-xs text-slate-400 col-span-full">No subjects recorded in this archive.</p>'}
+                    </div>
+                `;
+
+                card.querySelector('.arc-restore-btn').onclick = () => {
+                    if (!arc.snapshot) return;
+                    const preservedArchives = attendState.archives || [];
+                    attendState = Object.assign(createEmptyAttendState(), JSON.parse(JSON.stringify(arc.snapshot)), { archives: preservedArchives });
+                    saveAllLocal(true);
+                    renderAll();
+                    document.querySelector('[data-tab="dashboard"]').click();
+                    showToast(`Restored "${arc.label}" to active workspace!`);
+                };
+
+                card.querySelector('.arc-export-btn').onclick = () => {
+                    downloadJsonFile(`uniattend_archive_${arc.id}.json`, arc);
+                };
+
+                card.querySelector('.arc-del-btn').onclick = () => {
+                    attendState.archives = (attendState.archives || []).filter(x => x.id !== arc.id);
+                    saveAllLocal(true);
+                    renderArchives();
+                    showToast('Archive deleted.');
+                };
+
+                container.appendChild(card);
+            });
+        }
+
         function renderAll() {
             renderAttendDashboard();
             renderHolidaysAndTimetable();
+            renderArchives();
             renderGpaTracker();
         }
 
@@ -1601,12 +1814,67 @@
             const targetSem = gpaState.semesters[gpaState.semesters.length - 1];
             attendState.courses.forEach(c => {
                 if (!targetSem.modules.some(m => m.code === c.code)) {
-                    targetSem.modules.push({ code: c.code, name: c.name, credits: 3, grade: 'A' });
+                    const credits = extractCreditsFromCode(c.code, 3);
+                    targetSem.modules.push({ code: c.code, name: c.name, credits, grade: 'A' });
                 }
             });
             saveAllLocal(true);
             renderGpaTracker();
-            showToast('Imported subjects from UniAttend!');
+            showToast('Imported subjects with auto-detected credits!');
+        };
+        document.getElementById('exportGpaBtn').onclick = () => {
+            downloadJsonFile('unigpa_sync.json', gpaState);
+        };
+
+        // Archive / Close Semester Period Modal Logic
+        function openArchivePeriodModal() {
+            const r = attendState.ranges || {};
+            const defaultLabel = r.p1Start && r.p2End
+                ? `Semester Period (${r.p1Start} → ${r.p2End})`
+                : `Semester Period — ${new Date().toLocaleDateString()}`;
+            document.getElementById('archiveLabelInput').value = defaultLabel;
+            document.getElementById('archivePeriodModal').classList.remove('hidden');
+            document.getElementById('archivePeriodModal').classList.add('flex');
+        }
+        document.getElementById('openArchiveModalBtn').onclick = openArchivePeriodModal;
+        document.getElementById('openArchiveModalBtnSecondary').onclick = openArchivePeriodModal;
+        document.getElementById('cancelArchiveBtn').onclick = () => {
+            document.getElementById('archivePeriodModal').classList.add('hidden');
+            document.getElementById('archivePeriodModal').classList.remove('flex');
+        };
+        document.getElementById('confirmArchiveBtn').onclick = () => {
+            const label = document.getElementById('archiveLabelInput').value.trim() || `Archived Period (${getTodayYMD()})`;
+            const shouldReset = document.getElementById('clearAfterArchiveChk').checked;
+            const summary = computeCurrentAttendanceSnapshot();
+            const snapshot = JSON.parse(JSON.stringify(attendState));
+            delete snapshot.archives;
+
+            const archiveEntry = {
+                id: 'arc_' + Date.now(),
+                label,
+                archivedAt: new Date().toISOString(),
+                threshold: attendState.threshold || 80,
+                mode: attendState.mode || 'L',
+                ranges: { ...attendState.ranges },
+                summary,
+                snapshot
+            };
+
+            const existingArchives = Array.isArray(attendState.archives) ? [...attendState.archives] : [];
+            existingArchives.push(archiveEntry);
+
+            if (shouldReset) {
+                attendState = createEmptyAttendState();
+                attendState.archives = existingArchives;
+            } else {
+                attendState.archives = existingArchives;
+            }
+
+            saveAllLocal(true);
+            renderAll();
+            document.getElementById('cancelArchiveBtn').click();
+            document.querySelector('[data-tab="archives"]').click();
+            showToast(`✔ Closed & archived "${label}"!`);
         };
         document.getElementById('exportGpaBtn').onclick = () => {
             downloadJsonFile('unigpa_sync.json', gpaState);
