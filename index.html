@@ -87,11 +87,11 @@
                 </button>
 
                 <!-- Signed In Profile Pill -->
-                <div id="driveProfilePill" class="hidden items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                <div id="driveProfilePill" class="hidden items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 transition-colors">
                     <img id="driveUserAvatar" src="" alt="Profile" class="w-7 h-7 rounded-full object-cover border border-emerald-300 hidden">
                     <div id="driveUserFallbackAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xs font-bold">G</div>
                     <div class="leading-tight">
-                        <div id="driveUserName" class="text-xs font-bold text-slate-800 dark:text-slate-100 max-w-[110px] truncate">Connected</div>
+                        <div id="driveUserName" class="text-xs font-bold text-slate-800 dark:text-slate-100 max-w-[120px] truncate">Connected</div>
                         <div id="driveSyncStatusText" class="text-[10px] font-medium text-emerald-700 dark:text-emerald-300">Auto-syncing 2 JSONs</div>
                     </div>
                     <button id="manualPullDriveBtn" title="Load latest from Google Drive" class="p-1.5 rounded-lg hover:bg-emerald-200/70 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 transition active:scale-95">
@@ -619,16 +619,18 @@
                 const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 document.getElementById('localSaveStatus').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span><span>Saved at ${now}</span>`;
             } catch (e) {}
-            if (triggerDriveSync && gdrive.accessToken) {
+            if (triggerDriveSync && (gdrive.accessToken || gdrive.userEmail)) {
                 scheduleDriveAutoSync();
             }
         }
 
         // =====================================================================
-        // 2. GOOGLE DRIVE REAL-TIME SYNC (CROSS-DEVICE PULL + DUAL JSON PUSH)
+        // 2. GOOGLE DRIVE REAL-TIME SYNC (SILENT REFRESH + SESSION RECONNECT)
         // =====================================================================
         const gdrive = {
             accessToken: '',
+            expiresAt: 0,
+            tokenExpired: false,
             attendFileId: '',
             gpaFileId: '',
             userEmail: '',
@@ -640,9 +642,11 @@
 
         function saveGdriveSession() {
             try {
-                if (gdrive.accessToken) {
+                if (gdrive.accessToken || gdrive.userEmail) {
                     localStorage.setItem(GDRIVE_SESSION_KEY, JSON.stringify({
                         accessToken: gdrive.accessToken,
+                        expiresAt: gdrive.expiresAt,
+                        tokenExpired: gdrive.tokenExpired,
                         attendFileId: gdrive.attendFileId,
                         gpaFileId: gdrive.gpaFileId,
                         userEmail: gdrive.userEmail,
@@ -660,21 +664,32 @@
                 const raw = localStorage.getItem(GDRIVE_SESSION_KEY);
                 if (!raw) return;
                 const d = JSON.parse(raw);
-                if (d && d.accessToken) {
+                if (d && (d.accessToken || d.userEmail)) {
                     Object.assign(gdrive, d);
+                    if (gdrive.expiresAt && Date.now() >= gdrive.expiresAt - 30000) {
+                        gdrive.tokenExpired = true;
+                    }
                 }
             } catch (e) {}
+        }
+
+        function handleTokenExpired() {
+            gdrive.tokenExpired = true;
+            saveGdriveSession();
+            updateGdriveUI('Session Expired — Click to Reconnect');
         }
 
         function updateGdriveUI(statusText = null) {
             const signInBtn = document.getElementById('openDriveModalBtn');
             const pill = document.getElementById('driveProfilePill');
-            if (!gdrive.accessToken) {
+
+            if (!gdrive.accessToken && !gdrive.userEmail) {
                 signInBtn.classList.remove('hidden');
                 pill.classList.add('hidden');
                 pill.classList.remove('flex');
                 return;
             }
+
             signInBtn.classList.add('hidden');
             pill.classList.remove('hidden');
             pill.classList.add('flex');
@@ -691,8 +706,23 @@
                 fallback.classList.remove('hidden');
                 fallback.textContent = (gdrive.userName || gdrive.userEmail || 'G')[0].toUpperCase();
             }
-            if (statusText) {
-                document.getElementById('driveSyncStatusText').textContent = statusText;
+
+            const statusEl = document.getElementById('driveSyncStatusText');
+            if (gdrive.tokenExpired) {
+                pill.classList.remove('bg-emerald-50/90', 'dark:bg-emerald-950/60', 'border-emerald-200', 'dark:border-emerald-800');
+                pill.classList.add('bg-amber-50/90', 'dark:bg-amber-950/60', 'border-amber-300', 'dark:border-amber-700', 'cursor-pointer');
+                statusEl.className = 'text-[10px] font-bold text-amber-700 dark:text-amber-300 underline';
+                statusEl.textContent = statusText || 'Session Expired — Click to Reconnect';
+                pill.onclick = (e) => {
+                    if (e.target.closest('button')) return;
+                    startGoogleSignIn(true);
+                };
+            } else {
+                pill.classList.add('bg-emerald-50/90', 'dark:bg-emerald-950/60', 'border-emerald-200', 'dark:border-emerald-800');
+                pill.classList.remove('bg-amber-50/90', 'dark:bg-amber-950/60', 'border-amber-300', 'dark:border-amber-700', 'cursor-pointer');
+                statusEl.className = 'text-[10px] font-medium text-emerald-700 dark:text-emerald-300';
+                if (statusText) statusEl.textContent = statusText;
+                pill.onclick = null;
             }
         }
 
@@ -710,9 +740,7 @@
                     saveGdriveSession();
                     updateGdriveUI();
                 } else if (res.status === 401) {
-                    gdrive.accessToken = '';
-                    saveGdriveSession();
-                    updateGdriveUI();
+                    handleTokenExpired();
                 }
             } catch (e) {}
         }
@@ -727,6 +755,9 @@
                 if (verifyRes.ok) {
                     const meta = await verifyRes.json();
                     if (!meta.trashed) return { id: cachedFileId, existed: true };
+                } else if (verifyRes.status === 401) {
+                    handleTokenExpired();
+                    throw new Error('Unauthorized (401)');
                 }
             }
 
@@ -736,9 +767,7 @@
             });
             if (!searchRes.ok) {
                 if (searchRes.status === 401) {
-                    gdrive.accessToken = '';
-                    saveGdriveSession();
-                    updateGdriveUI();
+                    handleTokenExpired();
                 }
                 throw new Error('Drive search failed (' + searchRes.status + ')');
             }
@@ -771,7 +800,10 @@
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
                 headers: { Authorization: `Bearer ${gdrive.accessToken}` }
             });
-            if (!res.ok) throw new Error('Failed to download file from Drive');
+            if (!res.ok) {
+                if (res.status === 401) handleTokenExpired();
+                throw new Error('Failed to download file from Drive');
+            }
             return await res.json();
         }
 
@@ -786,9 +818,7 @@
             });
             if (!res.ok) {
                 if (res.status === 401) {
-                    gdrive.accessToken = '';
-                    saveGdriveSession();
-                    updateGdriveUI();
+                    handleTokenExpired();
                 }
                 throw new Error('Failed to upload JSON to Drive');
             }
@@ -803,6 +833,10 @@
 
         async function pullLatestFromDrive(forceOverwrite = false) {
             if (!gdrive.accessToken) return;
+            if (gdrive.tokenExpired || (gdrive.expiresAt && Date.now() >= gdrive.expiresAt - 60000)) {
+                trySilentTokenRefresh(() => pullLatestFromDrive(forceOverwrite));
+                return;
+            }
             try {
                 updateGdriveUI('Checking Drive backups...');
                 const [attRes, gpaRes] = await Promise.all([
@@ -848,12 +882,18 @@
                 await syncBothJsonsToDrive();
             } catch (err) {
                 console.error(err);
-                updateGdriveUI('Sync paused — click download icon');
+                if (!gdrive.tokenExpired) {
+                    updateGdriveUI('Sync paused — click download icon');
+                }
             }
         }
 
         async function syncBothJsonsToDrive() {
-            if (!gdrive.accessToken || gdrive.isSyncing) return;
+            if ((!gdrive.accessToken && !gdrive.userEmail) || gdrive.isSyncing) return;
+            if (gdrive.tokenExpired || (gdrive.expiresAt && Date.now() >= gdrive.expiresAt - 60000)) {
+                trySilentTokenRefresh(() => syncBothJsonsToDrive());
+                return;
+            }
             gdrive.isSyncing = true;
             updateGdriveUI('Syncing 2 JSONs...');
             try {
@@ -876,7 +916,9 @@
                 updateGdriveUI(`Synced at ${timeStr}`);
             } catch (err) {
                 console.error(err);
-                updateGdriveUI('Sync error — retry on edit');
+                if (!gdrive.tokenExpired) {
+                    updateGdriveUI('Sync error — retry on edit');
+                }
             } finally {
                 gdrive.isSyncing = false;
             }
@@ -884,11 +926,13 @@
 
         function scheduleDriveAutoSync() {
             clearTimeout(gdrive.syncTimer);
-            updateGdriveUI('Pending Drive sync...');
+            if (!gdrive.tokenExpired) {
+                updateGdriveUI('Pending Drive sync...');
+            }
             gdrive.syncTimer = setTimeout(() => syncBothJsonsToDrive(), 1400);
         }
 
-        function startGoogleSignIn() {
+        function startGoogleSignIn(isReconnect = false) {
             const clientId = DEFAULT_GOOGLE_CLIENT_ID.trim();
             if (!clientId) {
                 showToast('Please paste your Google OAuth Client ID into DEFAULT_GOOGLE_CLIENT_ID first.');
@@ -901,12 +945,17 @@
             const tokenClient = google.accounts.oauth2.initTokenClient({
                 client_id: clientId,
                 scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-                prompt: 'select_account',
+                hint: isReconnect && gdrive.userEmail ? gdrive.userEmail : undefined,
+                prompt: isReconnect ? '' : 'select_account',
                 callback: async (tokenResponse) => {
                     if (tokenResponse && tokenResponse.access_token) {
                         gdrive.accessToken = tokenResponse.access_token;
-                        gdrive.attendFileId = '';
-                        gdrive.gpaFileId = '';
+                        gdrive.expiresAt = Date.now() + ((Number(tokenResponse.expires_in) || 3500) * 1000);
+                        gdrive.tokenExpired = false;
+                        if (!isReconnect) {
+                            gdrive.attendFileId = '';
+                            gdrive.gpaFileId = '';
+                        }
                         saveGdriveSession();
                         updateGdriveUI('Connected! Loading data...');
                         await fetchPersonalDriveProfile();
@@ -915,6 +964,42 @@
                 }
             });
             tokenClient.requestAccessToken();
+        }
+
+        function trySilentTokenRefresh(onSuccessCallback = null) {
+            const clientId = DEFAULT_GOOGLE_CLIENT_ID.trim();
+            if (!clientId || !gdrive.userEmail || !window.google || !google.accounts || !google.accounts.oauth2) {
+                handleTokenExpired();
+                return;
+            }
+            try {
+                const tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                    hint: gdrive.userEmail,
+                    prompt: '',
+                    callback: async (res) => {
+                        if (res && res.access_token) {
+                            gdrive.accessToken = res.access_token;
+                            gdrive.expiresAt = Date.now() + ((Number(res.expires_in) || 3500) * 1000);
+                            gdrive.tokenExpired = false;
+                            saveGdriveSession();
+                            updateGdriveUI('Auto-reconnected');
+                            if (typeof onSuccessCallback === 'function') {
+                                await onSuccessCallback();
+                            } else {
+                                await syncBothJsonsToDrive();
+                            }
+                        } else {
+                            handleTokenExpired();
+                        }
+                    },
+                    error_callback: () => handleTokenExpired()
+                });
+                tokenClient.requestAccessToken({ prompt: 'none' });
+            } catch (e) {
+                handleTokenExpired();
+            }
         }
 
         // =====================================================================
@@ -1876,9 +1961,6 @@
             document.querySelector('[data-tab="archives"]').click();
             showToast(`✔ Closed & archived "${label}"!`);
         };
-        document.getElementById('exportGpaBtn').onclick = () => {
-            downloadJsonFile('unigpa_sync.json', gpaState);
-        };
 
         document.getElementById('exportAllBackupBtn').onclick = () => {
             downloadJsonFile('unisuite_full_backup.json', {
@@ -1929,10 +2011,12 @@
             showToast('Workspace reset to empty.');
         };
 
-        document.getElementById('openDriveModalBtn').onclick = startGoogleSignIn;
+        document.getElementById('openDriveModalBtn').onclick = () => startGoogleSignIn(false);
         document.getElementById('manualPullDriveBtn').onclick = () => pullLatestFromDrive(true);
         document.getElementById('signOutDriveBtn').onclick = () => {
             gdrive.accessToken = '';
+            gdrive.expiresAt = 0;
+            gdrive.tokenExpired = false;
             gdrive.attendFileId = '';
             gdrive.gpaFileId = '';
             gdrive.userEmail = '';
@@ -1947,10 +2031,16 @@
         loadLocalStates();
         loadGdriveSession();
         renderAll();
-        if (gdrive.accessToken) {
+        if (gdrive.accessToken || gdrive.userEmail) {
             updateGdriveUI();
-            fetchPersonalDriveProfile();
-            pullLatestFromDrive(false);
+            if (gdrive.tokenExpired) {
+                window.addEventListener('load', () => {
+                    setTimeout(() => trySilentTokenRefresh(() => pullLatestFromDrive(false)), 600);
+                });
+            } else {
+                fetchPersonalDriveProfile();
+                pullLatestFromDrive(false);
+            }
         }
     </script>
 </body>
